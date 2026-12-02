@@ -123,14 +123,11 @@ int g_n_unique = 0;
 //std::ofstream OutFile_singleInGroup;
 //std::ofstream OutFile_single;
 //std::ofstream OutFile_singleInGroup_temp;
-std::vector<std::ofstream> OutFile_single_vec;
-std::vector<std::ofstream> OutFile_vec;
-std::vector<std::ofstream> OutFile_singleInGroup_vec;
-std::vector<std::ofstream> OutFile_singleInGroup_temp_vec;
-// file names of the streams above, filled at open, so a write failure can name its file
-std::vector<std::string> outfile_single_names;
-std::vector<std::string> outfile_region_names;
-std::vector<std::string> outfile_single_in_group_names;
+// one stream per trait for each output file
+OutfileSet g_single_outfiles;
+OutfileSet g_region_outfiles;
+OutfileSet g_single_in_group_outfiles;
+OutfileSet g_single_in_group_temp_outfiles;
 
 
 std::string g_outputFilePrefix0;
@@ -3193,7 +3190,7 @@ if(t_isSingleinGroupTest){
 if(iswriteOutput){
 
 for(unsigned int j_mt = 0; j_mt < t_traitType.size(); j_mt++){  
-  std::ofstream & t_OutFile_singleInGroup = OutFile_singleInGroup_vec.at(j_mt);
+  std::ofstream & t_OutFile_singleInGroup = g_single_in_group_outfiles.streams.at(j_mt);
   //std::cout << "If only conduct Burden test e " << std::endl;
   numofUR0 = writeOutfile_singleInGroup(t_isMoreOutput,
       t_isImputation,
@@ -3243,7 +3240,7 @@ for(unsigned int j_mt = 0; j_mt < t_traitType.size(); j_mt++){
   //OutFile_singleInGroup_temp.open(g_outputFilePrefixSingleInGroup_temp.c_str(), std::ofstream::out);
 
 for(unsigned int j_mt = 0; j_mt < t_traitType.size(); j_mt++){
-    std::ofstream & t_OutFile_singleInGroup_temp = OutFile_singleInGroup_temp_vec.at(j_mt);
+    std::ofstream & t_OutFile_singleInGroup_temp = g_single_in_group_temp_outfiles.streams.at(j_mt);
   numofUR0 = writeOutfile_singleInGroup(t_isMoreOutput,
       t_isImputation,
       isCondition,
@@ -3711,9 +3708,8 @@ void closeGenoFile(std::string & t_genoType)
 // [[Rcpp::export]]
 bool openOutfile(std::string t_traitType, bool isappend){
 	bool isopen;
-	std::ofstream OutFile;
+	std::ofstream & OutFile = g_region_outfiles.open(g_outputFilePrefixGroup, isappend);
 	if(!isappend){
-	OutFile.open(g_outputFilePrefixGroup.c_str());
 	isopen = OutFile.is_open();
 	if(isopen){
 		OutFile << "Region\tGroup\tmax_MAF\tPvalue_Burden\tBETA_Burden\tSE_Burden\t";
@@ -3727,12 +3723,8 @@ bool openOutfile(std::string t_traitType, bool isappend){
 		OutFile << "Number_rare\tNumber_ultra_rare\n";
 	}
      }else{
-	OutFile.open(g_outputFilePrefixGroup.c_str(), std::ofstream::out | std::ofstream::app) ;				
 	isopen = OutFile.is_open();
      }
-
-     OutFile_vec.push_back(std::move(OutFile));
-     outfile_region_names.push_back(g_outputFilePrefixGroup);
 
      return(isopen);
 }
@@ -3740,11 +3732,9 @@ bool openOutfile(std::string t_traitType, bool isappend){
 // [[Rcpp::export]]
 bool openOutfile_singleinGroup(std::string t_traitType, bool t_isImputation, bool isappend, bool t_isMoreOutput){
      bool isopen;
-     std::ofstream OutFile_singleInGroup;
-     std::ofstream OutFile_singleInGroup_temp;
+     std::ofstream & OutFile_singleInGroup = g_single_in_group_outfiles.open(g_outputFilePrefixSingleInGroup, isappend);
      if(!isappend){
-        OutFile_singleInGroup.open(g_outputFilePrefixSingleInGroup.c_str());
-        OutFile_singleInGroup_temp.open(g_outputFilePrefixSingleInGroup_temp.c_str());
+        g_single_in_group_temp_outfiles.open(g_outputFilePrefixSingleInGroup_temp, false);
 	isopen = OutFile_singleInGroup.is_open();
         if(isopen){
                 OutFile_singleInGroup << "CHR\tPOS\tMarkerID\tAllele1\tAllele2\tAC_Allele2\tAF_Allele2\t";
@@ -3779,12 +3769,9 @@ bool openOutfile_singleinGroup(std::string t_traitType, bool t_isImputation, boo
 
         }
     }else{
-       OutFile_singleInGroup.open(g_outputFilePrefixSingleInGroup.c_str(), std::ofstream::out | std::ofstream::app);
        isopen = OutFile_singleInGroup.is_open();
+       g_single_in_group_temp_outfiles.add_closed(g_outputFilePrefixSingleInGroup_temp);
     }
-    OutFile_singleInGroup_vec.push_back(std::move(OutFile_singleInGroup));
-    outfile_single_in_group_names.push_back(g_outputFilePrefixSingleInGroup);
-    OutFile_singleInGroup_temp_vec.push_back(std::move(OutFile_singleInGroup_temp));	
 
     //if(t_testType != "BURDEN" && t_isfastTest){
     //  OutFile_singleInGroup_temp.open(g_outputFilePrefixSingleInGroup_temp.c_str(), std::ofstream::out | std::ofstream::app);
@@ -3816,9 +3803,8 @@ void removeOutfile_inSingle(){
 // [[Rcpp::export]]
 bool openOutfile_single(std::string t_traitType, bool t_isImputation, bool isappend, bool t_isMoreOutput,  bool t_isGbyE){
       bool isopen;
-      std::ofstream OutFile_single;
+      std::ofstream & OutFile_single = g_single_outfiles.open(g_outputFilePrefixSingle, isappend);
       if(!isappend){
-        OutFile_single.open(g_outputFilePrefixSingle.c_str());
         isopen = OutFile_single.is_open();
         if(isopen){
                 OutFile_single << "CHR\tPOS\tMarkerID\tAllele1\tAllele2\tAC_Allele2\tAF_Allele2\t";
@@ -3864,11 +3850,8 @@ bool openOutfile_single(std::string t_traitType, bool t_isImputation, bool isapp
 	
         }
      }else{
-        OutFile_single.open(g_outputFilePrefixSingle.c_str(), std::ofstream::out | std::ofstream::app);
         isopen = OutFile_single.is_open();
      }
-     OutFile_single_vec.push_back(std::move(OutFile_single));
-     outfile_single_names.push_back(g_outputFilePrefixSingle);
      return(isopen);
 }
 
@@ -3879,7 +3862,7 @@ void closeOutfile_single(bool t_commit = false){
      // them explicitly before R validates the text output or converts it to
      // Parquet.  Clearing the vector also prevents a later SAIGE.Marker call
      // in the same R session from writing through stale stream entries.
-     std::string failed = close_outfiles(OutFile_single_vec, outfile_single_names);
+     std::string failed = g_single_outfiles.close();
      // only the success close (t_commit) raises: a close on failure must not replace the error that caused it
      if(t_commit && !failed.empty()) Rcpp::stop("Could not write the output file " + failed);
 }
@@ -3888,10 +3871,9 @@ void closeOutfile_single(bool t_commit = false){
 // [[Rcpp::export]]
 void close_region_outfiles(bool t_commit = false){
      // Region streams, closed and cleared like closeOutfile_single so a later SAIGE.Region opens its own.
-     std::vector<std::string> temp_names; // not checked: the temp stream is closed after its first write
-     std::string failed = close_outfiles(OutFile_vec, outfile_region_names);
-     std::string failed_single = close_outfiles(OutFile_singleInGroup_vec, outfile_single_in_group_names);
-     close_outfiles(OutFile_singleInGroup_temp_vec, temp_names);
+     std::string failed = g_region_outfiles.close();
+     std::string failed_single = g_single_in_group_outfiles.close();
+     g_single_in_group_temp_outfiles.close();  // not checked: the temp stream is closed after its first write
      if(failed.empty()) failed = failed_single;
      if(t_commit && !failed.empty()) Rcpp::stop("Could not write the output file " + failed);
 }
@@ -3900,11 +3882,11 @@ void close_region_outfiles(bool t_commit = false){
 // [[Rcpp::export]]
 void flush_region_outfiles(){
      // a chunk's rows must be on disk before R records the chunk as done in the index
-     for(unsigned int i = 0; i < OutFile_vec.size(); i++){
-       if(OutFile_vec.at(i).is_open() && OutFile_vec.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + outfile_region_names.at(i));
+     for(unsigned int i = 0; i < g_region_outfiles.streams.size(); i++){
+       if(g_region_outfiles.streams.at(i).is_open() && g_region_outfiles.streams.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + g_region_outfiles.names.at(i));
      }
-     for(unsigned int i = 0; i < OutFile_singleInGroup_vec.size(); i++){
-       if(OutFile_singleInGroup_vec.at(i).is_open() && OutFile_singleInGroup_vec.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + outfile_single_in_group_names.at(i));
+     for(unsigned int i = 0; i < g_single_in_group_outfiles.streams.size(); i++){
+       if(g_single_in_group_outfiles.streams.at(i).is_open() && g_single_in_group_outfiles.streams.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + g_single_in_group_outfiles.names.at(i));
      }
 }
 
@@ -3965,7 +3947,7 @@ void writeOutfile_single(bool t_isMoreOutput,
 //for(unsigned int i = 0; i < t_traitType.size(); i++){
 
 //std::cout << "i " << i << std::endl;
-  std::ofstream & OutFile_single = OutFile_single_vec.at(itt);
+  std::ofstream & OutFile_single = g_single_outfiles.streams.at(itt);
   numtest = 0;
      for(unsigned int j = 0; j < nmarkers; j++){
   	k = itt*nmarkers + j;
@@ -4090,7 +4072,7 @@ void writeOutfile_single(bool t_isMoreOutput,
   // calls fread() for validation or Parquet conversion.
   OutFile_single.flush();
   // stop before R records the chunk as done in the index
-  if(OutFile_single.fail()) Rcpp::stop("Could not write the output file " + outfile_single_names.at(itt));
+  if(OutFile_single.fail()) Rcpp::stop("Could not write the output file " + g_single_outfiles.names.at(itt));
 
 
   //}  
@@ -4152,7 +4134,7 @@ void writeOutfile_BURDEN(std::string regionName,
 			unsigned int q_maf,
 			bool isCondition,
 			unsigned int itt){
-     std::ofstream & OutFile = OutFile_vec.at(itt); 			
+     std::ofstream & OutFile = g_region_outfiles.streams.at(itt); 			
      unsigned int i, q;
    for(unsigned int r = 0; r < q_weight; r++){  
      for(unsigned int j = 0; j < q_anno; j++){
@@ -4366,7 +4348,7 @@ void copy_singleInGroup(){
   for(unsigned int j_mt = 0; j_mt < ptr_gSAIGEobj->m_traitType_vec.size(); j_mt++){
 
   std::ifstream ini_file;
-  std::ofstream & t_OutFile_singleInGroup = OutFile_singleInGroup_vec.at(j_mt);
+  std::ofstream & t_OutFile_singleInGroup = g_single_in_group_outfiles.streams.at(j_mt);
   std::string t_outputFilePrefixSingleInGroup_temp = g_outputFilePrefix0+"_"+std::to_string(j_mt)+".singleAssoc.txt_temp";
   ini_file.open(t_outputFilePrefixSingleInGroup_temp.c_str());
   if (!ini_file)
