@@ -40,16 +40,16 @@ private:
 	void get_one_snp_geno_at_beginning(size_t t_snp_idx, std::vector<int> & t_index_na, std::vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr);
 
 	//to chunk the geno vector to avoid large continuous memory usage
-        int m_num_markers_of_each_array;
-        int m_num_of_geno_array;
-        int m_num_markers_of_last_array;
+        int m_num_markers_of_each_array = 0;
+        int m_num_of_geno_array = 0;
+        int m_num_markers_of_last_array = 0;
         std::vector< std::unique_ptr< std::vector<unsigned char> > > m_geno_vec_of_pointers;
         ///////////
         std::vector< std::unique_ptr< std::vector<unsigned char> > > m_geno_vec_of_pointers_for_var_ratio;
         //arma::fvec g_cateVarRatioMinMACVecExclude;
         //arma::fvec g_cateVarRatioMaxMACVecInclude;
-        float m_min_mac_var_ratio;
-        float m_max_mac_var_ratio;
+        float m_min_mac_var_ratio = 0;
+        float m_max_mac_var_ratio = 0;
         bool m_is_var_ratio = false;
         int m_number_of_markers_var_ratio = 0;
         int m_number_of_markers_var_ratio_common = 0;
@@ -63,9 +63,9 @@ private:
         arma::ivec m_mac_vec_for_var_ratio;
         arma::ivec m_marker_index_vec_for_var_ratio;
 	        //vector<unsigned char> genoVec;
-        size_t m_m;
-        size_t m_n;
-        size_t m_nnomissing;
+        size_t m_m = 0;
+        size_t m_n = 0;
+        size_t m_nnomissing = 0;
         std::vector<float>      m_invstdv_vec0;
         arma::fvec      m_invstdv_vec;
         std::vector<int>     m_ptr_sub_sample_in_geno;
@@ -84,23 +84,23 @@ private:
         arma::ivec      m_sub_marker_index; //for sparse GRM
         arma::fmat      m_std_geno_multi_markers_mat;
         std::vector<float>     m_kin_value_vec_final;
-        float m_relatedness_cutoff;
-        float m_max_missing_rate;
-	        float m_min_maf_to_construct_grm;
+        float m_relatedness_cutoff = 0;
+        float m_max_missing_rate = 0;
+	        float m_min_maf_to_construct_grm = 0;
 
 
         tbb::concurrent_vector< std::pair<int, int> > m_indice_vec;
         arma::ivec m_xout;
         arma::ivec m_yout;
-        bool m_set_kin_diag_to_one;
+        bool m_set_kin_diag_to_one = false;
         int m_number_of_markers_with_maf_ge_min_maf_to_construct_grm = 0;
         std::vector<bool> m_markers_with_maf_ge_min_maf_to_construct_grm_ind_vec;
 
 
-        size_t m_msub;
-        int m_start_index;
-	int m_end_index;
-        int m_chrom_index;
+        size_t m_msub = 0;
+        int m_start_index = 0;
+	int m_end_index = 0;
+        int m_chrom_index = 0;
 
 
         arma::ivec m_start_index_vec;
@@ -109,14 +109,14 @@ private:
         arma::ivec m_end_index_vec_for_vr;
 
 
-        int m_msub_maf_ge_min_maf_to_construct_grm;
+        int m_msub_maf_ge_min_maf_to_construct_grm = 0;
 
-        int m_msub_maf_ge_min_maf_to_construct_grm_single_chr;
+        int m_msub_maf_ge_min_maf_to_construct_grm_single_chr = 0;
         arma::ivec m_msub_maf_ge_min_maf_to_construct_grm_by_chr;
 
         unsigned char m_genotype_buffer[4];
-        int m_geno_idx;
-        int m_size_of_esi;
+        int m_geno_idx = 0;
+        int m_size_of_esi = 0;
         unsigned char m_bits_val[8];
 
 	//look-up table in a 2D array for sparseKin
