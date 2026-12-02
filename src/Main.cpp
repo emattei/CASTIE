@@ -703,9 +703,9 @@ arma::fvec getprodImatImattbVec(arma::fvec & bVec);
 
 // global objects for different genotype formats
 
-static std::unique_ptr<PLINK::PlinkClass> ptr_gPLINKobj;
-static std::unique_ptr<BGEN::BgenClass> ptr_gBGENobj;
-static std::unique_ptr<VCF::VcfClass> ptr_gVCFobj;
+static std::unique_ptr<plink::PlinkClass> ptr_gPLINKobj;
+static std::unique_ptr<bgen::BgenClass> ptr_gBGENobj;
+static std::unique_ptr<vcf::VcfClass> ptr_gVCFobj;
 static SAIGE::SAIGEClass* ptr_gSAIGEobj = NULL;
 static NullGENO::NullGenoClass* ptr_gNULLGENOobj = NULL;
 //single, SAIGE
@@ -1904,7 +1904,7 @@ bool Unified_getOneMarker(std::string & t_genoType,   // "PLINK", "BGEN", "Vcf"
    //t_gIndex_prev is after reading the last marker
 
    //arma::vec timeoutput1 = getTime();
-   ptr_gPLINKobj->getOneMarker(t_gIndex_prev, t_gIndex, t_ref, t_alt, t_marker, t_pd, t_chr, t_altFreq, t_altCounts, t_missingRate, t_imputeInfo, 
+   ptr_gPLINKobj->get_one_marker(t_gIndex_prev, t_gIndex, t_ref, t_alt, t_marker, t_pd, t_chr, t_altFreq, t_altCounts, t_missingRate, t_imputeInfo, 
                                        t_isOutputIndexForMissing, t_indexForMissing, t_isOnlyOutputNonZero, t_indexForNonZero,
                                        isTrueGenotype, t_GVec);   // t_isTrueGenotype, only used for PLINK format.
    //arma::vec timeoutput2 = getTime();
@@ -1913,13 +1913,13 @@ bool Unified_getOneMarker(std::string & t_genoType,   // "PLINK", "BGEN", "Vcf"
   
   if(t_genoType == "bgen"){
     //bool isBoolRead = true;
-    ptr_gBGENobj->getOneMarker(t_gIndex_prev, t_gIndex, t_ref, t_alt, t_marker, t_pd, t_chr, t_altFreq, t_altCounts, t_missingRate, t_imputeInfo, 
+    ptr_gBGENobj->get_one_marker(t_gIndex_prev, t_gIndex, t_ref, t_alt, t_marker, t_pd, t_chr, t_altFreq, t_altCounts, t_missingRate, t_imputeInfo, 
                                       t_isOutputIndexForMissing, t_indexForMissing, t_isOnlyOutputNonZero, t_indexForNonZero,
                                       isBoolRead, t_GVec, t_isImputation);
   }
 
   if(t_genoType == "vcf"){
-    ptr_gVCFobj->getOneMarker(t_ref, t_alt, t_marker, t_pd, t_chr, t_altFreq, t_altCounts, t_missingRate, t_imputeInfo,
+    ptr_gVCFobj->get_one_marker(t_ref, t_alt, t_marker, t_pd, t_chr, t_altFreq, t_altCounts, t_missingRate, t_imputeInfo,
                                       t_isOutputIndexForMissing, t_indexForMissing, t_isOnlyOutputNonZero, t_indexForNonZero, isBoolRead, t_GVec, t_isImputation);
     ptr_gVCFobj->move_forward_iterator(1);
   }	  
@@ -1932,14 +1932,14 @@ bool Unified_getOneMarker(std::string & t_genoType,   // "PLINK", "BGEN", "Vcf"
 uint32_t Unified_getSampleSizeinGeno(std::string & t_genoType){
     uint32_t N0;
     if(t_genoType == "plink"){
-	N0 = ptr_gPLINKobj->getN0();
+	N0 = ptr_gPLINKobj->get_n0();
     }
     if(t_genoType == "bgen"){
-	N0 = ptr_gBGENobj->getN0();
+	N0 = ptr_gBGENobj->get_n0();
     }	    
 
     if(t_genoType == "vcf"){
-       N0 = ptr_gVCFobj->getN0();
+       N0 = ptr_gVCFobj->get_n0();
     }
     return(N0);
 }	
@@ -1948,14 +1948,14 @@ uint32_t Unified_getSampleSizeinGeno(std::string & t_genoType){
 uint32_t Unified_getSampleSizeinAnalysis(std::string & t_genoType){
     uint32_t N;
     if(t_genoType == "plink"){
-        N = ptr_gPLINKobj->getN();
+        N = ptr_gPLINKobj->get_n();
     }
     if(t_genoType == "bgen"){
-        N = ptr_gBGENobj->getN();
+        N = ptr_gBGENobj->get_n();
     }
 
     if(t_genoType == "vcf"){
-       N = ptr_gVCFobj->getN();
+       N = ptr_gVCFobj->get_n();
     }
     return(N);
 }
@@ -2063,12 +2063,12 @@ void setPLINKobjInCPP(std::string t_bimFile,
                       std::string t_AlleleOrder)
 {
   // build the new reader fully, then replace (and release) the previous gene's one
-  std::unique_ptr<PLINK::PlinkClass> plinkObj(new PLINK::PlinkClass(t_bimFile,
+  std::unique_ptr<plink::PlinkClass> plinkObj(new plink::PlinkClass(t_bimFile,
                                         t_famFile,
                                         t_bedFile,
                                         //t_SampleInModel,
                                         t_AlleleOrder));
-  plinkObj->setPosSampleInPlink(t_SampleInModel);
+  plinkObj->set_pos_sample_in_plink(t_SampleInModel);
   ptr_gPLINKobj = std::move(plinkObj);
   
 }
@@ -2081,7 +2081,7 @@ void setBGENobjInCPP(std::string t_bgenFileName,
                      std::string t_AlleleOrder)
 {
   std::cout << "t_SampleInBgen " << t_SampleInBgen.size() << std::endl;
-  ptr_gBGENobj.reset(new BGEN::BgenClass(t_bgenFileName,
+  ptr_gBGENobj.reset(new bgen::BgenClass(t_bgenFileName,
                                      t_bgenFileIndex,
                                      t_SampleInBgen,
                                      t_SampleInModel,
@@ -2098,7 +2098,7 @@ void setVCFobjInCPP(std::string t_vcfFileName,
             std::string t_vcfField,
             std::vector<std::string> & t_SampleInModel)
 {
-  ptr_gVCFobj.reset(new VCF::VcfClass(t_vcfFileName,
+  ptr_gVCFobj.reset(new vcf::VcfClass(t_vcfFileName,
 		  		t_vcfFileIndex,
 				t_vcfField,
 				false,
@@ -9252,7 +9252,7 @@ Rcpp::List  getOneMarkerID_VCF(
                                )     // the index of non-zero genotype in the all subjects. Only valid if t_isOnlyOutputNonZero == true.
 {
      
-    bool isReadVariant = ptr_gVCFobj->getOneMarker_ID(t_ref, t_alt, t_marker, t_pd, t_chr);
+    bool isReadVariant = ptr_gVCFobj->get_one_marker_id(t_ref, t_alt, t_marker, t_pd, t_chr);
     ptr_gVCFobj->move_forward_iterator(1);
     Rcpp::List OutList = Rcpp::List::create(Rcpp::Named("REF") = t_ref,
                                           Rcpp::Named("ALT") = t_alt,
