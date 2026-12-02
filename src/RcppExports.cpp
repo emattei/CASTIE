@@ -72,6 +72,15 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// flushOutfile_single_LDmat
+void flushOutfile_single_LDmat();
+RcppExport SEXP _CASTIE_flushOutfile_single_LDmat() {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    flushOutfile_single_LDmat();
+    return R_NilValue;
+END_RCPP
+}
 // closeOutfile_single_LDmat
 void closeOutfile_single_LDmat(bool t_commit);
 RcppExport SEXP _CASTIE_closeOutfile_single_LDmat(SEXP t_commitSEXP) {
@@ -527,7 +536,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-
 // closeOutfile_single
 void closeOutfile_single(bool t_commit);
 RcppExport SEXP _CASTIE_closeOutfile_single(SEXP t_commitSEXP) {
@@ -545,6 +553,15 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< bool >::type t_commit(t_commitSEXP);
     close_region_outfiles(t_commit);
+    return R_NilValue;
+END_RCPP
+}
+// flush_region_outfiles
+void flush_region_outfiles();
+RcppExport SEXP _CASTIE_flush_region_outfiles() {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    flush_region_outfiles();
     return R_NilValue;
 END_RCPP
 }
@@ -667,16 +684,6 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< bool >::type t_perContextTau(t_perContextTauSEXP);
     set_perContextTau(t_perContextTau);
-    return R_NilValue;
-END_RCPP
-}
-// set_exactTrace
-void set_exactTrace(bool t_exactTrace);
-RcppExport SEXP _CASTIE_set_exactTrace(SEXP t_exactTraceSEXP) {
-BEGIN_RCPP
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< bool >::type t_exactTrace(t_exactTraceSEXP);
-    set_exactTrace(t_exactTrace);
     return R_NilValue;
 END_RCPP
 }
@@ -1903,6 +1910,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// set_exactTrace
+void set_exactTrace(bool t_exactTrace);
+RcppExport SEXP _CASTIE_set_exactTrace(SEXP t_exactTraceSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< bool >::type t_exactTrace(t_exactTraceSEXP);
+    set_exactTrace(t_exactTrace);
+    return R_NilValue;
+END_RCPP
+}
 // GetTrace_multiV_eMat
 arma::fvec GetTrace_multiV_eMat(arma::fmat Sigma_iX, arma::fmat& Xmat, arma::fvec& wVec, arma::fvec& tauVec, arma::ivec& fixtauVec, arma::fmat& cov1, int nrun, int maxiterPCG, float tolPCG, float traceCVcutoff, bool LOCO);
 RcppExport SEXP _CASTIE_GetTrace_multiV_eMat(SEXP Sigma_iXSEXP, SEXP XmatSEXP, SEXP wVecSEXP, SEXP tauVecSEXP, SEXP fixtauVecSEXP, SEXP cov1SEXP, SEXP nrunSEXP, SEXP maxiterPCGSEXP, SEXP tolPCGSEXP, SEXP traceCVcutoffSEXP, SEXP LOCOSEXP) {
@@ -2683,6 +2700,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_CASTIE_setGlobalVarsInCPP_LDmat", (DL_FUNC) &_CASTIE_setGlobalVarsInCPP_LDmat, 10},
     {"_CASTIE_LDmatRegionInCPP", (DL_FUNC) &_CASTIE_LDmatRegionInCPP, 9},
     {"_CASTIE_openOutfile_single_LDmat", (DL_FUNC) &_CASTIE_openOutfile_single_LDmat, 1},
+    {"_CASTIE_flushOutfile_single_LDmat", (DL_FUNC) &_CASTIE_flushOutfile_single_LDmat, 0},
     {"_CASTIE_closeOutfile_single_LDmat", (DL_FUNC) &_CASTIE_closeOutfile_single_LDmat, 1},
     {"_CASTIE_setAssocTest_GlobalVarsInCPP", (DL_FUNC) &_CASTIE_setAssocTest_GlobalVarsInCPP, 9},
     {"_CASTIE_setGxEModelCondInCPP", (DL_FUNC) &_CASTIE_setGxEModelCondInCPP, 4},
@@ -2715,6 +2733,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_CASTIE_openOutfile_single", (DL_FUNC) &_CASTIE_openOutfile_single, 5},
     {"_CASTIE_closeOutfile_single", (DL_FUNC) &_CASTIE_closeOutfile_single, 1},
     {"_CASTIE_close_region_outfiles", (DL_FUNC) &_CASTIE_close_region_outfiles, 1},
+    {"_CASTIE_flush_region_outfiles", (DL_FUNC) &_CASTIE_flush_region_outfiles, 0},
     {"_CASTIE_set_flagSparseGRM_cur_SAIGE", (DL_FUNC) &_CASTIE_set_flagSparseGRM_cur_SAIGE, 1},
     {"_CASTIE_set_flagSparseGRM_cur_SAIGE_org", (DL_FUNC) &_CASTIE_set_flagSparseGRM_cur_SAIGE_org, 0},
     {"_CASTIE_copy_singleInGroup", (DL_FUNC) &_CASTIE_copy_singleInGroup, 0},
@@ -2727,7 +2746,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_CASTIE_set_T_longl_mat_SAIGEtest", (DL_FUNC) &_CASTIE_set_T_longl_mat_SAIGEtest, 2},
     {"_CASTIE_set_EMat", (DL_FUNC) &_CASTIE_set_EMat, 1},
     {"_CASTIE_set_perContextTau", (DL_FUNC) &_CASTIE_set_perContextTau, 1},
-    {"_CASTIE_set_exactTrace", (DL_FUNC) &_CASTIE_set_exactTrace, 1},
     {"_CASTIE_set_activeSetAI", (DL_FUNC) &_CASTIE_set_activeSetAI, 1},
     {"_CASTIE_getCrossprodMatAndKin", (DL_FUNC) &_CASTIE_getCrossprodMatAndKin, 2},
     {"_CASTIE_getCrossprod_multiV", (DL_FUNC) &_CASTIE_getCrossprod_multiV, 4},
@@ -2830,6 +2848,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_CASTIE_getprod_eMat", (DL_FUNC) &_CASTIE_getprod_eMat, 1},
     {"_CASTIE_fitglmmaiRPCG_multiV_eMat", (DL_FUNC) &_CASTIE_fitglmmaiRPCG_multiV_eMat, 14},
     {"_CASTIE_getAIScore_multiV_eMat", (DL_FUNC) &_CASTIE_getAIScore_multiV_eMat, 13},
+    {"_CASTIE_set_exactTrace", (DL_FUNC) &_CASTIE_set_exactTrace, 1},
     {"_CASTIE_GetTrace_multiV_eMat", (DL_FUNC) &_CASTIE_GetTrace_multiV_eMat, 11},
     {"_CASTIE_set_g_omp_num_threads", (DL_FUNC) &_CASTIE_set_g_omp_num_threads, 1},
     {"_CASTIE_getprodImatImattbVec", (DL_FUNC) &_CASTIE_getprodImatImattbVec, 1},

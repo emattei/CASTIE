@@ -124,6 +124,7 @@ SAIGE.Region <- function(mu,
 
 
   Start <- outList$Start
+  isFreshRun <- Start
   End <- outList$End
 
   cat("Start ", Start, "\n")
@@ -243,8 +244,9 @@ SAIGE.Region <- function(mu,
 
   gf <- file(groupFile, "r")
 
-  skipline <- indexChunk * nline_per_gene
-  if (indexChunk > 0 & indexChunk < nRegions) {
+  nDone <- max(indexChunk - 1, 0) # the index records the regions done plus one
+  skipline <- nDone * nline_per_gene
+  if (nDone > 0 & nDone < nRegions) {
     for (k in 1:skipline) {
       marker_group_line_temp <- readLines(gf, n = 1)
       rm(marker_group_line_temp)
@@ -278,7 +280,7 @@ SAIGE.Region <- function(mu,
   Output_MarkerList.all <- NULL
   cth_chunk_to_output <- 1
 
-  i <- indexChunk + 1
+  i <- nDone + 1
 
 
   cat("nRegions ", nRegions, "\n")
@@ -1196,14 +1198,7 @@ SAIGE.Region <- function(mu,
               Output_MarkerList.all <- NULL
             }
 
-            indexChunk <- i
-
             # Start = (i==1)
-
-            # if(tt == length(traitType)){
-            Start <- (cth_chunk_to_output == 1)
-            End <- (i == nRegions)
-            # }
 
             # i = i + 1
             AnalysisType <- "Region"
@@ -1237,6 +1232,8 @@ SAIGE.Region <- function(mu,
 
       # output
       if (mth == numberRegionsInChunk) {
+        indexChunk <- i
+        Start <- isFreshRun && cth_chunk_to_output == 1
         message1 <- "This is the output index file for SAIGE package to record the end point in case users want to restart the analysis. Please do not modify this file."
         message2 <- paste("This is a", AnalysisType, "level analysis.")
         message3 <- paste("nEachChunk =", nEachChunk)
@@ -1245,7 +1242,6 @@ SAIGE.Region <- function(mu,
 
 
         message4 <- paste("Have completed the analysis of chunk", indexChunk)
-        message5 <- "Have completed the analyses of all chunks."
         # n1 = length(Output)
         # n2 = length(OutputFile)
         cat("write to output\n")
@@ -1300,13 +1296,9 @@ SAIGE.Region <- function(mu,
             quote = F, sep = "\t", append = F, col.names = F, row.names = F
           )
         }
-        if (!End) {
-          write.table(message4, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
-        }
-
-        if (End) {
-          write.table(message5, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
-        }
+        flush_region_outfiles()
+        logStagedSizes(OutputPrefix, indexChunk)
+        write.table(message4, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
         # }#if(FALSE)
       } # if(mth ==  numberRegionsInChunk){
     } else { # if(!is.null(RegionList)){

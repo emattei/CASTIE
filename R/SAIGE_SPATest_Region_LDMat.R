@@ -121,7 +121,11 @@ SAIGE.Region.LDmat <- function(OutputFile,
     OutputFileIndex <- paste0(OutputFile, ".index")
   }
   # OutputFile is the staged prefix set by generate_LDMat_forMataRegion
-  outList <- checkOutputFile(paste0(OutputFile, ".marker_info.txt"), OutputFileIndex, "Region", 1, isOverWriteOutput, sub("\\.partial$", "", OutputFile)) # Check 'Util.R'
+  OutputPrefix <- sub("\\.partial$", "", OutputFile)
+  outList <- checkOutputFile(
+    paste0(OutputFile, ".marker_info.txt"), OutputFileIndex, "Region", 1, isOverWriteOutput, OutputPrefix,
+    message2 = "This is to generate LD matrices for rare-variant meta-analyses."
+  ) # Check 'Util.R'
 
   indexChunk <- outList$indexChunk
   Start <- outList$Start
@@ -263,7 +267,6 @@ SAIGE.Region.LDmat <- function(OutputFile,
     indexChunk <- i
     # Start = (i==1)
     Start <- (cth_chunk_to_output == 1)
-    End <- (i == nRegions)
     nEachChunk <- 1
 
     if (mth == numberRegionsInChunk) {
@@ -271,18 +274,15 @@ SAIGE.Region.LDmat <- function(OutputFile,
       message2 <- paste("This is to generate LD matrices for rare-variant meta-analyses.")
       message3 <- paste("nEachChunk =", nEachChunk)
       message4 <- paste("Have completed the analysis of chunk", indexChunk - 1)
-      message5 <- "Have completed the analyses of all chunks."
       cat("write to output\n")
       if (Start) {
         write.table(c(message1, message2, message3), OutputFileIndex,
           quote = F, sep = "\t", append = F, col.names = F, row.names = F
         )
       }
+      flushOutfile_single_LDmat()
+      logStagedSizes(OutputPrefix, indexChunk - 1)
       write.table(message4, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
-
-      if (End) {
-        write.table(message5, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
-      }
     }
   }
   gc()

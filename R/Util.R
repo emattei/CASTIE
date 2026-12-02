@@ -476,10 +476,10 @@ checkOutputFile <- function(OutputFile,
                             AnalysisType, ## "Marker" or "Region"
                             nEachChunk,
                             isOverwriteOutput,
-                            OutputPrefix) { # the destination prefix; OutputFile and OutputFileIndex are staged under it
+                            OutputPrefix, # the destination prefix; OutputFile and OutputFileIndex are staged under it
+                            message2 = paste("This is a", AnalysisType, "level analysis.")) {
   ## The following messages are for 'OutputFileIndex'
   message1 <- "This is the output index file for SAIGE package to record the end point in case users want to restart the analysis. Please do not modify this file."
-  message2 <- paste("This is a", AnalysisType, "level analysis.")
   message3 <- paste("nEachChunk =", nEachChunk)
   # message4 = paste("Have completed the analysis of chunk", indexChunk)
   message5 <- "Have completed the analyses of all chunks."
@@ -489,7 +489,10 @@ checkOutputFile <- function(OutputFile,
     stop("Argument of 'OutputFile' is required.")
   }
 
-  if (isOverwriteOutput) {
+  # nothing staged: results at the destination were published, which only a finished run does
+  isPublished <- !file.exists(OutputFile) && file.exists(publishedOutputFile(OutputFile, OutputPrefix))
+  # without a staged index no chunk was completed, so a resume starts over
+  if (isOverwriteOutput || (!isPublished && !file.exists(OutputFileIndex))) {
     # a fresh run drops the staged files of an earlier one; the destination stays until this run succeeds
     unlink(stagedOutputFiles(OutputPrefix))
     Check_OutputFile_Create(OutputFile)
@@ -501,8 +504,6 @@ checkOutputFile <- function(OutputFile,
       indexChunk <- 1
     }
   } else {
-    # nothing staged: results at the destination were published, which only a finished run does
-    isPublished <- !file.exists(OutputFile) && file.exists(publishedOutputFile(OutputFile, OutputPrefix))
     if (isPublished) {
       OutputFile <- publishedOutputFile(OutputFile, OutputPrefix)
       OutputFileIndex <- publishedOutputFile(OutputFileIndex, OutputPrefix)
@@ -536,6 +537,7 @@ checkOutputFile <- function(OutputFile,
           indexChunk <- lastMessage
           indexChunk <- as.numeric(gsub("Have completed the analysis of chunk ", "", indexChunk))
           cat("Based on 'OutputFile' and 'OutputFileIndex', we restart the analysis from the", indexChunk + 1, "chunk.\n")
+          rollbackStagedOutputFiles(OutputPrefix, indexChunk)
         }
       }
       Start <- FALSE
@@ -580,10 +582,38 @@ publishOutputFiles <- function(from, to) {
 }
 
 publishStagedOutputFiles <- function(OutputPrefix) {
+  unlink(stagedSizesFile(OutputPrefix))
   staged <- stagedOutputFiles(OutputPrefix)
   staged <- staged[!endsWith(staged, ".bin")] # chunk matrices left by a killed region call are not results
   staged <- staged[order(endsWith(staged, ".index"))] # the index last: a published index marks the run finished
   publishOutputFiles(staged, publishedOutputFile(staged, OutputPrefix))
+}
+
+# Staged file sizes at each completed chunk: a resume truncates the files to them, dropping rows written after it.
+stagedSizesFile <- function(OutputPrefix) paste0(OutputPrefix, ".partial.sizes")
+
+# Call after the chunk's rows are flushed and before its index line is written.
+logStagedSizes <- function(OutputPrefix, indexChunk) {
+  staged <- stagedOutputFiles(OutputPrefix)
+  staged <- staged[!grepl("\\.(index|sizes|bin)$|_temp$", staged)]
+  write.table(data.frame(indexChunk, basename(staged), file.size(staged)), stagedSizesFile(OutputPrefix),
+    quote = F, sep = "\t", append = T, col.names = F, row.names = F
+  )
+}
+
+rollbackStagedOutputFiles <- function(OutputPrefix, indexChunk) {
+  if (!file.exists(stagedSizesFile(OutputPrefix))) {
+    return(invisible())
+  }
+  sizes <- read.table(stagedSizesFile(OutputPrefix), sep = "\t", colClasses = c("numeric", "character", "numeric"))
+  sizes <- sizes[sizes[[1]] == indexChunk, ]
+  sizes <- sizes[!duplicated(sizes[[2]], fromLast = TRUE), ] # a chunk redone after a stop is logged again
+  for (k in seq_len(nrow(sizes))) {
+    con <- file(file.path(dirname(OutputPrefix), sizes[k, 2]), "r+b")
+    seek(con, sizes[k, 3], rw = "write")
+    truncate(con)
+    close(con)
+  }
 }
 
 

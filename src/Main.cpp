@@ -3897,6 +3897,18 @@ void close_region_outfiles(bool t_commit = false){
 }
 
 
+// [[Rcpp::export]]
+void flush_region_outfiles(){
+     // a chunk's rows must be on disk before R records the chunk as done in the index
+     for(unsigned int i = 0; i < OutFile_vec.size(); i++){
+       if(OutFile_vec.at(i).is_open() && OutFile_vec.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + outfile_region_names.at(i));
+     }
+     for(unsigned int i = 0; i < OutFile_singleInGroup_vec.size(); i++){
+       if(OutFile_singleInGroup_vec.at(i).is_open() && OutFile_singleInGroup_vec.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + outfile_single_in_group_names.at(i));
+     }
+}
+
+
 void writeOutfile_single(bool t_isMoreOutput,
 			bool t_isImputation,
 			bool t_isCondition,

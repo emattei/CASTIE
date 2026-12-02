@@ -412,6 +412,13 @@ bool openOutfile_single_LDmat(bool isappend){
 
 
 // [[Rcpp::export]]
+void flushOutfile_single_LDmat(){
+  // a chunk's rows must be on disk before R records the chunk as done in the index
+  if(OutFile_single_LDmat.is_open() && OutFile_single_LDmat.flush().fail()) Rcpp::stop("Could not write the output file " + g_outputFilePrefixSingle_LDmat);
+}
+
+
+// [[Rcpp::export]]
 void closeOutfile_single_LDmat(bool t_commit = false){
   if(OutFile_single_LDmat.is_open()){
     OutFile_single_LDmat.close();
