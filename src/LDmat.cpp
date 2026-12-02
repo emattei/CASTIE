@@ -4,9 +4,6 @@
 #include <RcppArmadillo.h>
 
 #include <vector>
-#include <thread>         // std::this_thread::sleep_for
-#include <chrono>         // std::chrono::seconds
-// std::this_thread::sleep_for (std::chrono::seconds(1));
 #include <cstdio>         // std::remove
 #include <fstream>
 #include <string.h>

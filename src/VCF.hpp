@@ -50,7 +50,7 @@ namespace VCF {
                   const std::string & t_vcfField);
    void set_pos_sample_in_vcf(std::vector<std::string> & t_SampleInModel);
    void set_is_sparse_dosage_in_vcf (bool t_isSparseDosageInVcf);
-   void get_sample_id_list();
+   void read_sample_ids();
 
   public:
 

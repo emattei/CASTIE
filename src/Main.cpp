@@ -15,6 +15,24 @@
 
 #include "Main.hpp"
 
+#include "PLINK.hpp"
+#include "BGEN.hpp"
+#include "VCF.hpp"
+#include "SAIGE_test.hpp"
+#include "UTIL.hpp"
+#include "genotype_index.hpp"
+#include "CCT.hpp"
+#include "GENO_null.hpp"
+#include "SKAT_funcs.hpp"
+
+
+#include <Rcpp.h>
+#include <RcppParallel.h>
+#include <tbb/concurrent_vector.h>
+
+#include <boost/math/distributions/beta.hpp>
+#include <boost/algorithm/string/join.hpp>
+
 // Functions defined in this file, declared ahead of their first use
 void set_dup_sample_index(arma::uvec & t_dup_sample_Index);
 
@@ -682,23 +700,6 @@ void set_g_omp_num_threads(unsigned int t_omp_num_threads);
 
 arma::fvec getprodImatImattbVec(arma::fvec & bVec);
 
-#include "PLINK.hpp"
-#include "BGEN.hpp"
-#include "VCF.hpp"
-#include "SAIGE_test.hpp"
-#include "UTIL.hpp"
-#include "genotype_index.hpp"
-#include "CCT.hpp"
-#include "GENO_null.hpp"
-#include "SKAT_funcs.hpp"
-
-
-#include <Rcpp.h>
-#include <RcppParallel.h>
-#include <tbb/concurrent_vector.h>
-
-#include <boost/math/distributions/beta.hpp>
-#include <boost/algorithm/string/join.hpp>
 
 // global objects for different genotype formats
 
@@ -3854,7 +3855,7 @@ if(t_isSingleinGroupTest){
 if(iswriteOutput){
 
 for(unsigned int j_mt = 0; j_mt < t_traitType.size(); j_mt++){  
-  std::ofstream & t_OutFile_singleInGroup = g_single_in_group_outfiles.streams.at(j_mt);
+  std::ofstream & t_OutFile_singleInGroup = g_single_in_group_outfiles.stream(j_mt);
   //std::cout << "If only conduct Burden test e " << std::endl;
   numofUR0 = writeOutfile_singleInGroup(t_isMoreOutput,
       t_isImputation,
@@ -3904,7 +3905,7 @@ for(unsigned int j_mt = 0; j_mt < t_traitType.size(); j_mt++){
   //OutFile_singleInGroup_temp.open(g_outputFilePrefixSingleInGroup_temp.c_str(), std::ofstream::out);
 
 for(unsigned int j_mt = 0; j_mt < t_traitType.size(); j_mt++){
-    std::ofstream & t_OutFile_singleInGroup_temp = g_single_in_group_temp_outfiles.streams.at(j_mt);
+    std::ofstream & t_OutFile_singleInGroup_temp = g_single_in_group_temp_outfiles.stream(j_mt);
   numofUR0 = writeOutfile_singleInGroup(t_isMoreOutput,
       t_isImputation,
       isCondition,
@@ -4607,7 +4608,7 @@ void writeOutfile_single(bool t_isMoreOutput,
 //for(unsigned int i = 0; i < t_traitType.size(); i++){
 
 //std::cout << "i " << i << std::endl;
-  std::ofstream & OutFile_single = g_single_outfiles.streams.at(itt);
+  std::ofstream & OutFile_single = g_single_outfiles.stream(itt);
   numtest = 0;
      for(unsigned int j = 0; j < nmarkers; j++){
   	k = itt*nmarkers + j;
@@ -4732,7 +4733,7 @@ void writeOutfile_single(bool t_isMoreOutput,
   // calls fread() for validation or Parquet conversion.
   OutFile_single.flush();
   // stop before R records the chunk as done in the index
-  if(OutFile_single.fail()) Rcpp::stop("Could not write the output file " + g_single_outfiles.names.at(itt));
+  if(OutFile_single.fail()) Rcpp::stop("Could not write the output file " + g_single_outfiles.name(itt));
 
 
   //}  
@@ -4794,7 +4795,7 @@ void writeOutfile_BURDEN(std::string regionName,
 			unsigned int q_maf,
 			bool isCondition,
 			unsigned int itt){
-     std::ofstream & OutFile = g_region_outfiles.streams.at(itt); 			
+     std::ofstream & OutFile = g_region_outfiles.stream(itt); 			
      unsigned int i, q;
    for(unsigned int r = 0; r < q_weight; r++){  
      for(unsigned int j = 0; j < q_anno; j++){
@@ -5008,7 +5009,7 @@ void copy_singleInGroup(){
   for(unsigned int j_mt = 0; j_mt < ptr_gSAIGEobj->m_traitType_vec.size(); j_mt++){
 
   std::ifstream ini_file;
-  std::ofstream & t_OutFile_singleInGroup = g_single_in_group_outfiles.streams.at(j_mt);
+  std::ofstream & t_OutFile_singleInGroup = g_single_in_group_outfiles.stream(j_mt);
   std::string t_outputFilePrefixSingleInGroup_temp = g_outputFilePrefix0+"_"+std::to_string(j_mt)+".singleAssoc.txt_temp";
   ini_file.open(t_outputFilePrefixSingleInGroup_temp.c_str());
   if (!ini_file)

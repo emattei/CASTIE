@@ -122,7 +122,7 @@ namespace VCF {
      m_N = t_SampleInModel.size();
    std::cout << "m_N " << m_N << std::endl;
 
-     get_sample_id_list();
+     read_sample_ids();
      Rcpp::CharacterVector SampleInVcf(m_N0);
      for(uint32_t i = 0; i < m_N0; i++)
        SampleInVcf(i) = m_SampleInVcf.at(i);
@@ -253,7 +253,7 @@ void VcfClass::set_is_sparse_dosage_in_vcf (bool t_isSparseDosageInVcf){
   m_isSparseDosagesInVcf = t_isSparseDosageInVcf;
 }
 
-void VcfClass::get_sample_id_list(){
+void VcfClass::read_sample_ids(){
   std::vector< std::string > sampleIDList (m_marker_file.samples().begin(), m_marker_file.samples().end());
   m_SampleInVcf = sampleIDList;
 }

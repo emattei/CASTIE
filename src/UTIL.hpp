@@ -62,9 +62,12 @@ double add_logp(double p1, double p2);
 double calculatePearsonCorrelation(arma::vec& x, arma::vec& y);
 
 // Output streams kept open across chunks, each with its file name so a write failure can name its file.
-struct OutfileSet {
+class OutfileSet {
   std::vector<std::ofstream> streams;
   std::vector<std::string> names;
+public:
+  std::ofstream & stream(unsigned int t_i){ return streams.at(t_i); }
+  const std::string & name(unsigned int t_i) const { return names.at(t_i); }
   // Opens t_file (appending if t_append) and records it, also when the open fails; returns its stream.
   std::ofstream & open(const std::string & t_file, bool t_append);
   // Records a stream that stays closed, so indices still line up by trait.
