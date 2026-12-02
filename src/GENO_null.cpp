@@ -13,6 +13,7 @@
 #include <cassert>
 #include <boost/date_time.hpp> // for gettimeofday and timeval
 #include "GENO_null.hpp"
+#include "PLINK.hpp"
 
 
 using namespace Rcpp;
@@ -184,7 +185,7 @@ arma::ivec* NullGenoClass::get_one_snp_geno_for_var_ratio(size_t t_snp_idx){
 
 
 
-void NullGenoClass::get_one_snp_geno_at_beginning(size_t t_snp_idx, vector<int> & t_index_na, vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr){
+void NullGenoClass::get_one_snp_geno_at_beginning(size_t t_snp_idx, vector<int> & t_index_na, const vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr){
 	                arma::ivec m_one_snp_geno_temp;
                 m_one_snp_geno_temp.zeros(m_n);
                 m_one_snp_geno.zeros(m_nnomissing);
@@ -585,6 +586,8 @@ arma::fvec* NullGenoClass::get_diag_of_std_geno_loco(){
 void NullGenoClass::set_geno_obj(std::string t_bedfile, std::string t_bimfile, std::string t_famfile, std::vector<int> & t_sub_sample_in_geno, std::vector<bool> & t_indicator_geno_samples_with_pheno, float t_memory_chunk, bool  t_is_diag_of_kin_set_as_one){
 
                //cout << "OK1\n";
+                // Opened before any member changes: a missing or malformed file stops here and leaves the object as it was.
+                plink::PlinkClass plink_obj(t_bimfile, t_famfile, t_bedfile, "alt-first");
                 m_set_kin_diag_to_one = t_is_diag_of_kin_set_as_one;
                 m_ptr_sub_sample_in_geno = t_sub_sample_in_geno;
                 m_indicator_geno_samples_with_pheno_in = t_indicator_geno_samples_with_pheno;
@@ -595,56 +598,18 @@ void NullGenoClass::set_geno_obj(std::string t_bedfile, std::string t_bimfile, s
                 m_mac_vec.clear();
                 m_invstdv_vec.clear();
 
-                m_m=0;
-                m_n=0;
+                m_n = plink_obj.get_n0();
+                m_m = plink_obj.get_m0();
 
-                //std::string bedfile = genofile+".bed";
-                //std::string bimfile = genofile+".bim";
-                //std::string famfile = genofile+".fam";
-                std::string junk;
-                //cout << "OK2\n";
-                //count the number of individuals
-                ifstream test_famfile;
-                test_famfile.open(t_famfile.c_str());
-                if (!test_famfile.is_open()){
-                        printf("Error! fam file not open!");
-                        return ;
-                }
-                int index_row = 0;
-                while (std::getline(test_famfile,junk)){
-                        index_row = index_row + 1;
-                        junk.clear();
-                }
-                m_n = index_row;
-                test_famfile.clear();
-                //cout << "OK3\n";
-                //count the number of markers
-                ifstream test_bimfile;
-                test_bimfile.open(t_bimfile.c_str());
-                if (!test_bimfile.is_open()){
-                        printf("Error! bim file not open!");
-                        return ;
-                }
-                index_row = 0;
-                while (std::getline(test_bimfile,junk)){
-                        index_row = index_row + 1;
-                        junk.clear();
-                }
-                m_m = index_row;
-                test_bimfile.clear();
-
-                junk.clear();
                 //cout << "OK3b\n";
                 // Init OneSNP Geno
                 init_one_snp_geno();
                 //cout << "OK3c\n";
 
                 //std::string junk;
-                index_row = 0;
                 int buffer;
                 int total_read=0;
 
-                std::vector<unsigned char> geno_vec_one_marker_old;
                 std::vector<unsigned char> geno_vec_one_marker_new;
                 /////////////////////////////
                 // Added for reserve for genoVec
@@ -655,18 +620,10 @@ void NullGenoClass::set_geno_obj(std::string t_bedfile, std::string t_bimfile, s
                 cout << "nbyte: " << nbyte_new << endl;
                 cout << "reserve: " << reserve << endl;
 
-                geno_vec_one_marker_old.reserve(nbyte_old);
-                geno_vec_one_marker_old.resize(nbyte_old);
                 //genoVec.reserve(reserve);
 
                 //cout << "OK4\n";
 
-                ifstream test_bedfile;
-                test_bedfile.open(t_bedfile.c_str(), ios::binary);
-                if (!test_bedfile.is_open()){
-                        printf("Error! file open!");
-                        return;
-                }
                 //printf("\nM: %zu, N: %zu, Reserve: %zu\n", M, N, reserveTemp);
                 printf("\nM: %zu, N: %zu\n", m_m, m_n);
 		                //test_bedfile.seekg(3);
@@ -741,12 +698,7 @@ void NullGenoClass::set_geno_obj(std::string t_bedfile, std::string t_bimfile, s
                 size_t snp_idx_vr = 0;
                 //Mmafge1perc = 0;
                 for(int i = 0; i < m_m; i++){
-                        geno_vec_one_marker_old.clear();
-                        geno_vec_one_marker_old.reserve(nbyte_old);
-                        geno_vec_one_marker_old.resize(nbyte_old);
-
-                        test_bedfile.seekg(3+nbyte_old*i);
-                        test_bedfile.read((char*)(&geno_vec_one_marker_old[0]),nbyte_old);
+                        const std::vector<unsigned char> & geno_vec_one_marker_old = plink_obj.read_marker_bytes(i);
                         //printf("\nFile read is done: M: %zu, N: %zu, TotalByte %zu\n", M, N, genoVecTemp.size());
                         //cout << "Imputing missing genotypes and extracting the subset of samples with nonmissing genotypes and phenotypes\n";
         //              cout << "i is " << i << endl;
@@ -861,7 +813,6 @@ void NullGenoClass::set_geno_obj(std::string t_bedfile, std::string t_bimfile, s
                 }
         }
 
-                test_bedfile.close();
 //              cout << "setgeno mark5" << endl;
 //              printAlleleFreqVec();
                 //printGenoVec();

@@ -37,7 +37,7 @@ private:
 	void set_std_geno_look_up_arr(float t_maf_val, float t_invsd_val, arma::fvec & t_std_geno_look_up_arr);
 	void set_genotype(unsigned char* t_c, const int t_pos, const int t_geno);
 	void init_one_snp_geno();
-	void get_one_snp_geno_at_beginning(size_t t_snp_idx, std::vector<int> & t_index_na, std::vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr);
+	void get_one_snp_geno_at_beginning(size_t t_snp_idx, std::vector<int> & t_index_na, const std::vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr);
 
 	//to chunk the geno vector to avoid large continuous memory usage
         int m_num_markers_of_each_array;
