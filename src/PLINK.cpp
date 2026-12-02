@@ -165,7 +165,7 @@ void PlinkClass::set_pos_sample_in_plink(std::vector<std::string> & t_sample_in_
 
 const std::vector<unsigned char> & PlinkClass::read_marker_bytes(uint64_t t_g_index)
 {
-  // Absolute seek: t_gIndex_prev is not always the marker read last (marker 0, decreasing indices)
+  // Absolute seek: callers do not read markers in file order (marker 0 first, decreasing indices)
   uint64_t pos_seek = 3 + m_num_bytes_of_each_marker0 * t_g_index;
   if(fseeko(m_fin, pos_seek, SEEK_SET) != 0)
     Rcpp::stop("Cannot seek to marker %d in plink bed file %s.", t_g_index + 1, m_bed_file);
