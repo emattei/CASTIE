@@ -1259,7 +1259,7 @@ SAIGE.Region <- function(mu,
             OutputFile_tt <- paste0(OutputFile, "_", phenotype_name_vec[tt])
           }
           if (regionTestType != "BURDEN") {
-            if (Start) {
+            if (Start || !isTRUE(file.size(OutputFile_tt) > 0)) { # earlier chunks may have had no rows
               if (!is.null(pval.Region.all)) {
                 fwrite(pval.Region.all, OutputFile_tt, quote = F, sep = "\t", append = F, col.names = T, row.names = F, na = "NA")
               }
@@ -1271,7 +1271,7 @@ SAIGE.Region <- function(mu,
             }
           }
           if (is_output_markerList_in_groupTest) {
-            if (Start) {
+            if (Start || !isTRUE(file.size(paste0(OutputFile, ".markerList.txt")) > 0)) {
               if (!is.null(Output_MarkerList.all)) {
                 fwrite(Output_MarkerList.all, paste0(OutputFile, ".markerList.txt"), quote = F, sep = "\t", append = F, col.names = T, row.names = F, na = "NA")
               }
