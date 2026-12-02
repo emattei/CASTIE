@@ -12,7 +12,6 @@
 #include <ctime>// include this header for calculating execution time
 #include <cassert>
 #include <boost/date_time.hpp> // for gettimeofday and timeval
-#include "getMem.hpp"
 #include "GENO_null.hpp"
 
 
