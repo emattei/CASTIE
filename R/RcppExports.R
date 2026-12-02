@@ -17,6 +17,10 @@ openOutfile_single_LDmat <- function(isappend) {
     .Call('_CASTIE_openOutfile_single_LDmat', PACKAGE = 'CASTIE', isappend)
 }
 
+flushOutfile_single_LDmat <- function() {
+    invisible(.Call('_CASTIE_flushOutfile_single_LDmat', PACKAGE = 'CASTIE'))
+}
+
 closeOutfile_single_LDmat <- function(t_commit = FALSE) {
     invisible(.Call('_CASTIE_closeOutfile_single_LDmat', PACKAGE = 'CASTIE', t_commit))
 }
@@ -145,6 +149,10 @@ close_region_outfiles <- function(t_commit = FALSE) {
     invisible(.Call('_CASTIE_close_region_outfiles', PACKAGE = 'CASTIE', t_commit))
 }
 
+flush_region_outfiles <- function() {
+    invisible(.Call('_CASTIE_flush_region_outfiles', PACKAGE = 'CASTIE'))
+}
+
 set_flagSparseGRM_cur_SAIGE <- function(t_flagSparseGRM_cur) {
     invisible(.Call('_CASTIE_set_flagSparseGRM_cur_SAIGE', PACKAGE = 'CASTIE', t_flagSparseGRM_cur))
 }
@@ -191,10 +199,6 @@ set_EMat <- function(t_EMat) {
 
 set_perContextTau <- function(t_perContextTau) {
     invisible(.Call('_CASTIE_set_perContextTau', PACKAGE = 'CASTIE', t_perContextTau))
-}
-
-set_exactTrace <- function(t_exactTrace) {
-    invisible(.Call('_CASTIE_set_exactTrace', PACKAGE = 'CASTIE', t_exactTrace))
 }
 
 set_activeSetAI <- function(t_activeSetAI) {
@@ -603,6 +607,10 @@ fitglmmaiRPCG_multiV_eMat <- function(Yvec, Xmat, wVec, tauVec, fixtauVec, Sigma
 
 getAIScore_multiV_eMat <- function(Yvec, Xmat, wVec, tauVec, fixtauVec, Sigma_iY, Sigma_iX, cov, nrun, maxiterPCG, tolPCG, traceCVcutoff, LOCO) {
     .Call('_CASTIE_getAIScore_multiV_eMat', PACKAGE = 'CASTIE', Yvec, Xmat, wVec, tauVec, fixtauVec, Sigma_iY, Sigma_iX, cov, nrun, maxiterPCG, tolPCG, traceCVcutoff, LOCO)
+}
+
+set_exactTrace <- function(t_exactTrace) {
+    invisible(.Call('_CASTIE_set_exactTrace', PACKAGE = 'CASTIE', t_exactTrace))
 }
 
 GetTrace_multiV_eMat <- function(Sigma_iX, Xmat, wVec, tauVec, fixtauVec, cov1, nrun, maxiterPCG, tolPCG, traceCVcutoff, LOCO) {
