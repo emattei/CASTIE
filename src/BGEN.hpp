@@ -30,7 +30,6 @@ private:
   bool m_isDropMissingDosagesInBgen;
   bool m_isQuery;
   bool m_isSparseDosagesInBgen;
-  std::vector< int > m_markerIndicesToInclude;
 
   uint32_t m_M0, m_M;
   uint32_t m_N0, m_N;
@@ -39,6 +38,15 @@ private:
 
   double m_minMAF, m_maxMAF;
   double m_minInfo;
+
+  void set_bgen_obj(const std::string t_bgenFileName,
+                 const std::string t_bgenFileIndex,
+                 std::vector<std::string> & t_SampleInBgen);
+  void set_pos_sample_in_bgen(std::vector<std::string> & t_SampleInModel);
+  void parse_layout2(unsigned char *buf, unsigned int bufLen, const unsigned char *zBuf, unsigned int zBufLen,std::string & snpName, arma::vec & dosages, double & AC, double & AF, std::vector<uint> & indexforMissing, double & info, std::vector<uint> & iIndex, bool isImputation);
+  void set_is_sparse_dosage_in_bgen (bool t_isSparseDosageInBgen);
+  void set_is_drop_missing_dosages_in_bgen (bool t_isDropmissingdosagesInBgen);
+  void close_geno_file();
   
 public:
 
@@ -50,15 +58,6 @@ public:
             bool t_isDropmissingdosagesInBgen,
             std::string t_AlleleOrder);
 	  
-  void setBgenObj(const std::string t_bgenFileName,
-                 const std::string t_bgenFileIndex,
-                 std::vector<std::string> & t_SampleInBgen);
-
-  void setPosSampleInBgen(std::vector<std::string> & t_SampleInModel);
-
-  //void Parse2(unsigned char *buf, unsigned int bufLen, const unsigned char *zBuf, unsigned int zBufLen,std::string & snpName,std::vector< double > & dosages, double & AC, double & AF, std::vector<uint> & indexforMissing, double & info, std::vector<uint> & iIndex);
-  void Parse2(unsigned char *buf, unsigned int bufLen, const unsigned char *zBuf, unsigned int zBufLen,std::string & snpName, arma::vec & dosages, double & AC, double & AF, std::vector<uint> & indexforMissing, double & info, std::vector<uint> & iIndex, bool isImputation);
-
   void getOneMarker(uint64_t & t_gIndex_prev,
   			uint64_t & t_gIndex,        // different meanings for different genoType
                          std::string& t_ref,       // REF allele
@@ -98,17 +97,10 @@ public:
 			 std::vector<double> & t_dosage);
   */
 
-  void setIsSparseDosageInBgen (bool t_isSparseDosageInBgen);
-  void setMarkerIndicesToIncludeInBgen (std::vector< int > & t_markerIndicesToInclude);
-  void setIsDropMissingDosagesInBgen (bool t_isDropmissingdosagesInBgen);
-
   uint32_t getN0(){return m_N0;};
   uint32_t getN(){return m_N;};
-  uint32_t getM0(){return m_M0;};
-  uint32_t getM(){return m_M;};
 
-  void closegenofile();
-  ~BgenClass() { closegenofile(); }
+  ~BgenClass() { close_geno_file(); }
 };
 
 }

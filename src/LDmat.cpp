@@ -18,9 +18,6 @@
 
 #include "LDmat.hpp"
 #include "Main.hpp"
-#include "PLINK.hpp"
-#include "BGEN.hpp"
-#include "VCF.hpp"
 #include "SAIGE_test.hpp"
 #include "UTIL.hpp"
 #include "genotype_index.hpp"
@@ -30,13 +27,6 @@
 #include "getMem.hpp"
 
 #include <boost/math/distributions/beta.hpp>
-
-// global objects for different genotype formats
-
-static PLINK::PlinkClass* ptr_gPLINKobj = NULL;
-static BGEN::BgenClass* ptr_gBGENobj = NULL;
-static VCF::VcfClass* ptr_gVCFobj = NULL;
-
 
 std::ofstream OutFile_single_LDmat;
 std::string g_outputFilePrefixSingle_LDmat;

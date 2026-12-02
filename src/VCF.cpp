@@ -41,16 +41,16 @@ namespace VCF {
             std::vector<std::string> t_SampleInModel)
    {
      bool isVcfOpen;	   
-     isVcfOpen = setVcfObj(t_vcfFileName,
+     isVcfOpen = set_vcf_obj(t_vcfFileName,
               t_vcfFileIndex,
               t_vcfField);
  
-     setPosSampleInVcf(t_SampleInModel);
-     setIsSparseDosageInVcf(t_isSparseDosageInVcf); 
+     set_pos_sample_in_vcf(t_SampleInModel);
+     set_is_sparse_dosage_in_vcf(t_isSparseDosageInVcf); 
    }
  
   
-   bool VcfClass::setVcfObj(const std::string & t_vcfFileName,
+   bool VcfClass::set_vcf_obj(const std::string & t_vcfFileName,
                   const std::string & t_vcfFileIndex,
                   const std::string & t_vcfField)
    {
@@ -116,13 +116,13 @@ namespace VCF {
 	//std::cout << "isEndFile " << isEndFile << std::endl;	
   }
 
-  void VcfClass::setPosSampleInVcf(std::vector<std::string> & t_SampleInModel)
+  void VcfClass::set_pos_sample_in_vcf(std::vector<std::string> & t_SampleInModel)
   {
      std::cout << "Setting position of samples in VCF files...." << std::endl;
      m_N = t_SampleInModel.size();
    std::cout << "m_N " << m_N << std::endl;
 
-     getSampleIDlist_vcfMatrix();
+     get_sample_id_list();
      Rcpp::CharacterVector SampleInVcf(m_N0);
      for(uint32_t i = 0; i < m_N0; i++)
        SampleInVcf(i) = m_SampleInVcf.at(i);
@@ -249,11 +249,11 @@ namespace VCF {
      //return(isReadVariant);    	  
    }
  
-void VcfClass::setIsSparseDosageInVcf (bool t_isSparseDosageInVcf){
+void VcfClass::set_is_sparse_dosage_in_vcf (bool t_isSparseDosageInVcf){
   m_isSparseDosagesInVcf = t_isSparseDosageInVcf;
 }
 
-void VcfClass::getSampleIDlist_vcfMatrix(){
+void VcfClass::get_sample_id_list(){
   std::vector< std::string > sampleIDList (m_marker_file.samples().begin(), m_marker_file.samples().end());
   m_SampleInVcf = sampleIDList;
 }

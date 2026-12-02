@@ -61,6 +61,11 @@ private:
   // void setChrMaps();
   void readBimFile();
   void readFamFile();
+
+  void set_plink_obj(std::string t_bimFile,
+                   std::string t_famFile,
+                   std::string t_bedFile);
+  void close_geno_file();
   
   // extract geno (0,1,2,3) at specific pos (0,1,2,3) of address c (1 byte)  
   void getGenotype(unsigned char* c, const int pos, int& geno) {
@@ -74,14 +79,7 @@ public:
              std::string t_bedFile,
              std::string t_AlleleOrder);
   
-             //std::vector<std::string> t_SampleInModel,dd
-  // setup PlinkClass
-  void setPlinkobj(std::string t_bimFile,
-                   std::string t_famFile,
-                   std::string t_bedFile);
-  
   void setPosSampleInPlink(std::vector<std::string> & t_SampleInModel);
-  std::vector<uint32_t> getPosMarkerInPlink(std::vector<std::string> t_MarkerReqstd);
   
   void getOneMarker(uint64_t & t_gIndex_prev,
   			uint64_t & t_gIndex,        // different meanings for different genoType
@@ -101,60 +99,10 @@ public:
                          bool & t_isTrueGenotype, // only used in PLINK. check m_genoMaps for details about the genotype mapping in PLINK
 			 arma::vec & OneMarkerG1);
 			 //std::vector<double>& OneMarkerG1);
-  void getOneMarker(uint64_t t_gIndex_prev,
-  		uint64_t t_gIndex,
-                         double& t_altFreq,
-                         double& t_missingRate,
-                         std::string& t_chr,
-			 arma::vec & OneMarkerG1)
-  {
-    std::string ref, alt, marker;
-    uint32_t pd;
-    double altCounts, imputeInfo;
-    std::vector<uint> indexForMissing, indexForNonZero;
-    bool isOutputIndexForMissing = false; 
-    bool isOnlyOutputNonZero = false;
-    bool isTrueGenotype = false;
-    getOneMarker(t_gIndex_prev, t_gIndex, ref, alt, marker, pd, t_chr, t_altFreq, altCounts, t_missingRate, imputeInfo,
-                                         isOutputIndexForMissing, indexForMissing, isOnlyOutputNonZero, indexForNonZero, isTrueGenotype, OneMarkerG1);
-  }
-
-  void getOneMarker(uint64_t t_gIndex_prev,
-  uint64_t t_gIndex,
-                         double& t_altFreq,
-                         double& t_missingRate,
-                         std::vector<uint>& t_indexForMissing,
-			 arma::vec & OneMarkerG1)
-  {
-    std::string ref, alt, marker, chr;
-    uint32_t pd;
-    double altCounts, imputeInfo;
-    std::vector<uint> indexForNonZero;
-     bool isOutputIndexForMissing = false;
-    bool isOnlyOutputNonZero = false;
-    bool isTrueGenotype = true;
-    getOneMarker(t_gIndex_prev, t_gIndex, ref, alt, marker, pd, chr, t_altFreq, altCounts, t_missingRate, imputeInfo,
-                                         isOutputIndexForMissing, t_indexForMissing, isOnlyOutputNonZero, indexForNonZero, isTrueGenotype, OneMarkerG1);
-  }   
-
 
   uint32_t getN0(){return m_N0;}
   uint32_t getN(){return m_N;}
-  uint32_t getM0(){return m_M0;}
-  uint32_t getM(){return m_M;}
-  uint32_t getnumBytesofEachMarker0(){return m_numBytesofEachMarker0;}
-  uint32_t getnumBytesofEachMarker(){return m_numBytesofEachMarker;}
 
-  Rcpp::StringVector getChrVec()
-  {
-    Rcpp::StringVector chrVec(m_M0);
-    for(unsigned int i = 0; i < m_M0; i++){
-      chrVec[i] = Rcpp::String(m_chr.at(i));
-    }
-    return chrVec;
-  }
-
-  void closegenofile();
   ~PlinkClass() { if (m_fin) fclose(m_fin); }
 
 };

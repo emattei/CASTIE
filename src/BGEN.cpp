@@ -21,7 +21,6 @@
 #include <zlib.h>
 
 
-#include "UTIL.hpp"
 // #include <boost/iostreams/filter/zstd.hpp>
 // #include "zstd.h"
 // #include <boost/date_time.hpp>
@@ -66,20 +65,20 @@ BgenClass::BgenClass(std::string t_bgenFileName,
                      std::string t_AlleleOrder)      // added by Wenjian Bi on 03/14/2021: "ref-first" or "alt-first"
 {
   try {
-    setBgenObj(t_bgenFileName,
+    set_bgen_obj(t_bgenFileName,
                t_bgenFileIndex,
                t_SampleInBgen);
-    setPosSampleInBgen(t_SampleInModel);
-  } catch (...) { closegenofile(); throw; }  // a throwing constructor never runs the destructor
+    set_pos_sample_in_bgen(t_SampleInModel);
+  } catch (...) { close_geno_file(); throw; }  // a throwing constructor never runs the destructor
   
-  setIsDropMissingDosagesInBgen(t_isDropmissingdosagesInBgen);
+  set_is_drop_missing_dosages_in_bgen(t_isDropmissingdosagesInBgen);
   
-  setIsSparseDosageInBgen(t_isSparseDosageInBgen);
+  set_is_sparse_dosage_in_bgen(t_isSparseDosageInBgen);
   m_AlleleOrder = t_AlleleOrder;
 }
 
 
-void BgenClass::setBgenObj(const std::string t_bgenFileName,
+void BgenClass::set_bgen_obj(const std::string t_bgenFileName,
                            const std::string t_bgenFileIndex,
                            std::vector<std::string> & t_SampleInBgen)
 {
@@ -121,7 +120,7 @@ void BgenClass::setBgenObj(const std::string t_bgenFileName,
 }
 
 
-void BgenClass::setPosSampleInBgen(std::vector<std::string> & t_SampleInModel)
+void BgenClass::set_pos_sample_in_bgen(std::vector<std::string> & t_SampleInModel)
 {
   std::cout << "Setting position of samples in Bgen files...." << std::endl;	  
   m_N = t_SampleInModel.size();
@@ -157,7 +156,7 @@ void BgenClass::setPosSampleInBgen(std::vector<std::string> & t_SampleInModel)
 }
 
 
-void BgenClass::Parse2(unsigned char *buf, uint bufLen, const unsigned char *zBuf, uint zBufLen,std::string & snpName,arma::vec & dosages, double & AC, double & AF, 
+void BgenClass::parse_layout2(unsigned char *buf, uint bufLen, const unsigned char *zBuf, uint zBufLen,std::string & snpName,arma::vec & dosages, double & AC, double & AF, 
                        std::vector<uint> & indexforMissing, 
                        double & info, std::vector<uint> & indexNonZero, bool isImputation) {
  
@@ -328,7 +327,7 @@ void BgenClass::Parse2(unsigned char *buf, uint bufLen, const unsigned char *zBu
     }	  
 
    //arma::vec timeoutput3 = getTime();
-   //printTime(timeoutput2, timeoutput3, "Parse2");
+   //printTime(timeoutput2, timeoutput3, "parse_layout2");
     //}
   //std::cout << "sum_eij_sub: " << sum_eij_sub << std::endl;
   
@@ -359,10 +358,10 @@ void BgenClass::Parse2(unsigned char *buf, uint bufLen, const unsigned char *zBu
   }	  
 //arma::vec timeoutput4 = getTime();
 //}
-//printTime(timeoutput0, timeoutput1, "time 0 to 1 Parse2");
-//printTime(timeoutput1, timeoutput2, "time 1 to 2 Parse2");
-//printTime(timeoutput2, timeoutput3, "time 2 to 3 Parse2");
-//printTime(timeoutput3, timeoutput4, "time 3 to 4 Parse2"); 
+//printTime(timeoutput0, timeoutput1, "time 0 to 1 parse_layout2");
+//printTime(timeoutput1, timeoutput2, "time 1 to 2 parse_layout2");
+//printTime(timeoutput2, timeoutput3, "time 2 to 3 parse_layout2");
+//printTime(timeoutput3, timeoutput4, "time 3 to 4 parse_layout2"); 
 //printTime(timeoutput3, timeoutput4, "time 3 to 4 Unified_getOneMarker");
 
 }
@@ -457,7 +456,7 @@ void BgenClass::getOneMarker(uint64_t & t_gIndex_prev,
     if (C > m_zBuf.size()) m_zBuf.resize(C-4);
     //std::cout << "m_zBuf.size() " << m_zBuf.size() << std::endl;
     uint D; read_exact(m_fin, &D, 4, "an uncompressed length"); //cout << "D: " << D << endl;
-    uint64_t expectedD = 10 + 3 * (uint64_t)m_N0;  // the only encoding Parse2 decodes: 8-bit unphased diploid bi-allelic
+    uint64_t expectedD = 10 + 3 * (uint64_t)m_N0;  // the only encoding parse_layout2 decodes: 8-bit unphased diploid bi-allelic
     if (D != expectedD)
       Rcpp::stop("BGEN variant %s has probability data length %d, not %d (8-bit unphased diploid bi-allelic data).", RSID, D, expectedD);
     m_zBufLens = C-4; m_bufLens = D;
@@ -468,7 +467,7 @@ void BgenClass::getOneMarker(uint64_t & t_gIndex_prev,
     if (m_bufLens > m_buf.size()) m_buf.resize(m_bufLens); //fix the length
     //arma::vec timeoutput3a = getTime();
 
-    Parse2(&m_buf[0], m_bufLens, &m_zBuf[0], m_zBufLens, RSID, dosages, AC, AF, t_indexForMissing, info, t_indexForNonZero, t_isImputation);
+    parse_layout2(&m_buf[0], m_bufLens, &m_zBuf[0], m_zBufLens, RSID, dosages, AC, AF, t_indexForMissing, info, t_indexForNonZero, t_isImputation);
     //arma::vec timeoutput3 = getTime();
 //printTime(timeoutput1, timeoutput2, "time 1 to 2 Unified_getOneMarker");
 //printTime(timeoutput2, timeoutput3, "time 2 to 3 Unified_getOneMarker");
@@ -517,19 +516,15 @@ void BgenClass::getOneMarker(uint64_t & t_gIndex_prev,
 }
 
 
-void BgenClass::setIsSparseDosageInBgen (bool t_isSparseDosageInBgen){
+void BgenClass::set_is_sparse_dosage_in_bgen (bool t_isSparseDosageInBgen){
   m_isSparseDosagesInBgen = t_isSparseDosageInBgen;
 }
 
-void BgenClass::setMarkerIndicesToIncludeInBgen (std::vector< int > & t_markerIndicesToInclude){
-  m_markerIndicesToInclude = t_markerIndicesToInclude;
-}
-
-void BgenClass::setIsDropMissingDosagesInBgen (bool t_isDropmissingdosagesInBgen){
+void BgenClass::set_is_drop_missing_dosages_in_bgen (bool t_isDropmissingdosagesInBgen){
   m_isDropMissingDosagesInBgen = t_isDropmissingdosagesInBgen;
 }
 
-void BgenClass::closegenofile(){
+void BgenClass::close_geno_file(){
 	if (m_fin) fclose(m_fin);
 	m_fin = NULL;
 }
