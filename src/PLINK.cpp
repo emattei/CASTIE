@@ -77,14 +77,13 @@ void PlinkClass::read_bim_file()
   while(getline(bim, line)){
     m_m0++;
     std::vector<std::string> line_elements;
-    boost::split(line_elements, line, boost::is_any_of("\t "));
+    boost::trim_if(line, boost::is_any_of("\t \r"));  // PLINK: fields split on any whitespace run
+    boost::split(line_elements, line, boost::is_any_of("\t "), boost::token_compress_on);
     if(line_elements.size() < 6)
       Rcpp::stop("Line %d of the plink bim file %s has fewer than 6 columns.", m_m0, m_bim_file);
-    boost::replace_all(line_elements[line_elements.size() - 1], "\r", "");
     
     m_chr.push_back(line_elements[0]);
     m_marker_in_plink.push_back(line_elements[1]);
-    m_gd.push_back(std::stof(line_elements[2]));
     m_pd.push_back(std::stoi(line_elements[3]));
     std::transform(line_elements[4].begin(), line_elements[4].end(), line_elements[4].begin(), toupper);
     std::transform(line_elements[5].begin(), line_elements[5].end(), line_elements[5].begin(), toupper);
@@ -105,7 +104,8 @@ void PlinkClass::read_fam_file()
   while(getline(fam, line)){
     m_n0 ++;
     std::vector<std::string> line_elements;
-    boost::split(line_elements, line, boost::is_any_of("\t "));
+    boost::trim_if(line, boost::is_any_of("\t \r"));
+    boost::split(line_elements, line, boost::is_any_of("\t "), boost::token_compress_on);
     if(line_elements.size() < 2)
       Rcpp::stop("Line %d of the plink fam file %s has fewer than 2 columns.", m_n0, m_fam_file);
     m_sample_in_plink.push_back(line_elements[1]);  // put IID to m_SampleInPlink
