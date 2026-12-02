@@ -1,5 +1,5 @@
 thirdParty/cget
 ^\.github$
 ^docker$
-^tutorial$
+^tutorial$ ^tools$
 ^pixi\.toml$
