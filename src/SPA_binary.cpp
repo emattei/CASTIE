@@ -13,6 +13,15 @@
 #include <stdint.h>
 #include <boost/math/distributions/normal.hpp>
 #include "SPA_binary.hpp"
+
+// Functions used only in this file
+double Korg_Binom(double t1, arma::vec & mu, arma::vec & g);
+double K1_adj_Binom(double t1, arma::vec & mu, arma::vec & g, double q);
+double K2_Binom(double t1, arma::vec & mu, arma::vec & g);
+double Korg_fast_Binom(double t1, arma::vec & mu, arma::vec & g,  arma::vec & gNA, arma::vec & gNB, arma::vec & muNA, arma::vec & muNB, double NAmu, double NAsigma);
+double K1_adj_fast_Binom(double t1, arma::vec & mu, arma::vec & g, double q, arma::vec & gNA, arma::vec & gNB, arma::vec & muNA, arma::vec & muNB,  double NAmu, double NAsigma);
+double K2_fast_Binom(double t1, arma::vec & mu, arma::vec & g, arma::vec & gNA, arma::vec & gNB, arma::vec & muNA, arma::vec & muNB,  double NAmu, double NAsigma);
+Rcpp::List SPA_binary_fast(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_noadj, bool logp, arma::vec & gNA, arma::vec & gNB, arma::vec & muNA, arma::vec & muNB,  double NAmu, double NAsigma, double tol);
 #include "UTIL.hpp"
 //boost::math::normal norm;
 

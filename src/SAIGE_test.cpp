@@ -9,7 +9,6 @@
 
 #include "SAIGE_test.hpp"
 #include "SPA.hpp"
-#include "ER_binary_func.hpp"
 #include "UTIL.hpp"
 #include "approxfun.hpp"
 #include "getMem.hpp"
