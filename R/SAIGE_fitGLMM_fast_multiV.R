@@ -2471,7 +2471,8 @@ glmmkin.ai_PCG_Rcpp_multiV <- function(bedFile, bimFile, famFile, Xorig, isCovar
   if (bedFile != "" & !useSparseGRMtoFitNULL & useGRMtoFitNULL) {
 
     re1 <- system.time({
-      setgeno(bedFile, bimFile, famFile, subSampleInGeno, indicatorGenoSamplesWithPheno, memoryChunk, isDiagofKinSetAsOne)
+      # one genotype row per donor, as for the variance ratios: the cells map to it through the I matrix
+      setgeno(bedFile, bimFile, famFile, subSampleInGeno[!duplicated(subSampleInGeno)], indicatorGenoSamplesWithPheno, memoryChunk, isDiagofKinSetAsOne)
     })
   }
   if (verbose) {
@@ -2887,7 +2888,8 @@ glmmkin.ai_PCG_Rcpp_multiV_eMat <- function(bedFile, bimFile, famFile, Xorig, is
   if (bedFile != "" & !useSparseGRMtoFitNULL & useGRMtoFitNULL) {
 
     re1 <- system.time({
-      setgeno(bedFile, bimFile, famFile, subSampleInGeno, indicatorGenoSamplesWithPheno, memoryChunk, isDiagofKinSetAsOne)
+      # one genotype row per donor, as for the variance ratios: the cells map to it through the I matrix
+      setgeno(bedFile, bimFile, famFile, subSampleInGeno[!duplicated(subSampleInGeno)], indicatorGenoSamplesWithPheno, memoryChunk, isDiagofKinSetAsOne)
     })
   }
   if (verbose) {

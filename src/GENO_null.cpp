@@ -594,6 +594,20 @@ void NullGenoClass::set_geno_obj(std::string t_bedfile, std::string t_bimfile, s
                 m_allele_freq_vec.clear();
                 m_mac_vec.clear();
                 m_invstdv_vec.clear();
+                // a second load on the same object starts afresh: the loop below appends to these and counts on
+                free_geno_buffers();
+                m_diag_std.reset();
+                m_invstdv_vec0.clear();
+                m_allele_freq_vec0.clear();
+                m_mac_vec0.clear();
+                m_markers_with_maf_ge_min_maf_to_construct_grm_ind_vec.clear();
+                m_number_of_markers_with_maf_ge_min_maf_to_construct_grm = 0;
+                m_invstdv_vec0_for_var_ratio.clear();
+                m_allele_freq_vec0_for_var_ratio.clear();
+                m_mac_vec0_for_var_ratio.clear();
+                m_marker_index_vec0_for_var_ratio.clear();
+                m_number_of_markers_var_ratio = 0;
+                m_number_of_markers_var_ratio_common = 0;
 
                 m_m=0;
                 m_n=0;
