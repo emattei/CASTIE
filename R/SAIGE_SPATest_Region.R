@@ -1204,8 +1204,6 @@ SAIGE.Region <- function(mu,
             # Start = (i==1)
 
             # i = i + 1
-            AnalysisType <- "Region"
-            nEachChunk <- 1
 
             if (regionTestType != "BURDEN") {
               pval.Region.all <- rbind(pval.Region.all, pval.Region)
@@ -1237,6 +1235,8 @@ SAIGE.Region <- function(mu,
       if (mth == numberRegionsInChunk) {
         indexChunk <- i
         Start <- isFreshRun && cth_chunk_to_output == 1
+        AnalysisType <- "Region" # set here: a chunk of only empty regions tests none
+        nEachChunk <- 1
         message1 <- "This is the output index file for SAIGE package to record the end point in case users want to restart the analysis. Please do not modify this file."
         message2 <- paste("This is a", AnalysisType, "level analysis.")
         message3 <- paste("nEachChunk =", nEachChunk)
