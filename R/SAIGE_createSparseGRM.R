@@ -31,6 +31,7 @@ createSparseGRM <- function(bedFile = "",
   }
   # cat("numRandomMarkerforSparseKin is ", numRandomMarkerforSparseKin, "\n")
   cat("sparse GRM will be created\n")
+  if (isSetGeno) setgenoNULL() # the setters below need a null genotype object; isSetGeno=FALSE reuses the caller's
   setminMAFforGRM(minMAFforGRM)
 
   if (minMAFforGRM > 0) {
