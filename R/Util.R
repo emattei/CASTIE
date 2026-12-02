@@ -593,8 +593,7 @@ publishStagedOutputFiles <- function(OutputPrefix) {
 stagedSizesFile <- function(OutputPrefix) paste0(OutputPrefix, ".partial.sizes")
 
 # Call after the chunk's rows are flushed and before its index line is written.
-logStagedSizes <- function(OutputPrefix, indexChunk) {
-  staged <- stagedOutputFiles(OutputPrefix)
+logStagedSizes <- function(OutputPrefix, indexChunk, staged = stagedOutputFiles(OutputPrefix)) {
   staged <- staged[!grepl("\\.(index|sizes|bin)$|_temp$", staged)]
   write.table(data.frame(indexChunk, basename(staged), file.size(staged)), stagedSizesFile(OutputPrefix),
     quote = F, sep = "\t", append = T, col.names = F, row.names = F
@@ -605,15 +604,19 @@ rollbackStagedOutputFiles <- function(OutputPrefix, indexChunk) {
   if (!file.exists(stagedSizesFile(OutputPrefix))) {
     return(invisible())
   }
-  sizes <- read.table(stagedSizesFile(OutputPrefix), sep = "\t", colClasses = c("numeric", "character", "numeric"))
-  sizes <- sizes[sizes[[1]] == indexChunk, ]
-  sizes <- sizes[!duplicated(sizes[[2]], fromLast = TRUE), ] # a chunk redone after a stop is logged again
-  for (k in seq_len(nrow(sizes))) {
-    con <- file(file.path(dirname(OutputPrefix), sizes[k, 2]), "r+b")
-    seek(con, sizes[k, 3], rw = "write")
+  # one line per file; a line cut short by a kill belongs to a later chunk and is dropped below
+  lines <- readLines(stagedSizesFile(OutputPrefix), warn = FALSE)
+  fields <- strsplit(lines, "\t")
+  lines <- lines[lengths(fields) == 3 & suppressWarnings(as.numeric(sapply(fields, `[`, 1))) %in% indexChunk]
+  # a chunk redone after a stop is logged again: keep each file's last line
+  lines <- lines[!duplicated(sub("\t[^\t]*$", "", lines), fromLast = TRUE)]
+  for (f in strsplit(lines, "\t")) {
+    con <- file(file.path(dirname(OutputPrefix), f[2]), "r+b")
+    seek(con, as.numeric(f[3]), rw = "write")
     truncate(con)
     close(con)
   }
+  writeLines(lines, stagedSizesFile(OutputPrefix)) # drops the later chunks' lines
 }
 
 

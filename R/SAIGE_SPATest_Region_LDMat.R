@@ -275,14 +275,12 @@ SAIGE.Region.LDmat <- function(OutputFile,
       message3 <- paste("nEachChunk =", nEachChunk)
       message4 <- paste("Have completed the analysis of chunk", indexChunk - 1)
       cat("write to output\n")
-      if (Start) {
-        write.table(c(message1, message2, message3), OutputFileIndex,
-          quote = F, sep = "\t", append = F, col.names = F, row.names = F
-        )
-      }
       flushOutfile_single_LDmat()
-      logStagedSizes(OutputPrefix, indexChunk - 1)
-      write.table(message4, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
+      logStagedSizes(OutputPrefix, indexChunk - 1, paste0(OutputFile, ".marker_info.txt")) # the only appended file
+      # header and chunk line in one write: an index without a chunk line could not be resumed
+      write.table(c(if (Start) c(message1, message2, message3), message4), OutputFileIndex,
+        quote = F, sep = "\t", append = !Start, col.names = F, row.names = F
+      )
     }
   }
   gc()

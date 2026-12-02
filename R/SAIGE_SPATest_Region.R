@@ -1291,14 +1291,12 @@ SAIGE.Region <- function(mu,
 
         # if(FALSE){
         # print("write Output 2")
-        if (Start) {
-          write.table(c(message1, message2, message3), OutputFileIndex,
-            quote = F, sep = "\t", append = F, col.names = F, row.names = F
-          )
-        }
         flush_region_outfiles()
         logStagedSizes(OutputPrefix, indexChunk)
-        write.table(message4, OutputFileIndex, quote = F, sep = "\t", append = T, col.names = F, row.names = F)
+        # header and chunk line in one write: an index without a chunk line could not be resumed
+        write.table(c(if (Start) c(message1, message2, message3), message4), OutputFileIndex,
+          quote = F, sep = "\t", append = !Start, col.names = F, row.names = F
+        )
         # }#if(FALSE)
       } # if(mth ==  numberRegionsInChunk){
     } else { # if(!is.null(RegionList)){
