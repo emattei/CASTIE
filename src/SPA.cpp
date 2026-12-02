@@ -21,7 +21,7 @@ void SPA(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_noadj
         using namespace Rcpp;
         List result;
         double p1, p2;
-        bool Isconverge = true;
+        bool isconverge = true;
 	Rcpp::List outuni1;
 	Rcpp::List outuni2;
         //mu.print("mu");
@@ -46,36 +46,36 @@ void SPA(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_noadj
         //std::cout << "Isconverge2 " << Isconverge2 << std::endl;
 
 
-        Rcpp::List getSaddle;
-        Rcpp::List getSaddle2;
+        Rcpp::List get_saddle;
+        Rcpp::List get_saddle2;
         if(outuni1["Isconverge"]  && outuni2["Isconverge"])
         {
                 //std::cout << "q is " << q << " 3 qinv is " << qinv << std::endl;
                 if( traitType == "binary"){
-                  getSaddle = Get_Saddle_Prob_Binom(outuni1["root"], mu, g, q, logp);
-                  getSaddle2 = Get_Saddle_Prob_Binom(outuni2["root"], mu, g, qinv, logp);
+                  get_saddle = Get_Saddle_Prob_Binom(outuni1["root"], mu, g, q, logp);
+                  get_saddle2 = Get_Saddle_Prob_Binom(outuni2["root"], mu, g, qinv, logp);
                 }else if(traitType == "count"){
-                  getSaddle = Get_Saddle_Prob_Poi(outuni1["root"], mu, g, q, logp);
-                  getSaddle2 = Get_Saddle_Prob_Poi(outuni2["root"], mu, g, qinv, logp);
+                  get_saddle = Get_Saddle_Prob_Poi(outuni1["root"], mu, g, q, logp);
+                  get_saddle2 = Get_Saddle_Prob_Poi(outuni2["root"], mu, g, qinv, logp);
 		  //std::cout << "p1_nofast " << std::endl;	
                 }
 
-                if(getSaddle["isSaddle"]){
-                        p1 = getSaddle["pval"];
+                if(get_saddle["isSaddle"]){
+                        p1 = get_saddle["pval"];
 			//std::cout << "p1 " << p1 << std::endl;
                 }else{
-			Isconverge = false;
+			isconverge = false;
                         if(logp){
                                 p1 = pval_noadj-std::log(2);
                         }else{
                                 p1 = pval_noadj/2;
                         }
                 }
-                if(getSaddle2["isSaddle"]){
-                        p2 = getSaddle2["pval"];
+                if(get_saddle2["isSaddle"]){
+                        p2 = get_saddle2["pval"];
 			//std::cout << "p2 " << p2 << std::endl;
                 }else{
-			Isconverge = false;
+			isconverge = false;
                         if(logp){
                                 p2 = pval_noadj-std::log(2);
                         }else{
@@ -97,9 +97,9 @@ void SPA(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_noadj
         }else {
                         //std::cout << "Error_Converge" << std::endl;
                         pval = pval_noadj;
-                        Isconverge=false;
+                        isconverge=false;
                 }
-        isSPAConverge = Isconverge;
+        isSPAConverge = isconverge;
 	//result["pvalue"] = pval;
         //result["Isconverge"] = Isconverge;
         //return(result);
@@ -112,7 +112,7 @@ void SPA_fast(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_
         using namespace Rcpp;
         List result;
         double p1, p2;
-        bool Isconverge = true;
+        bool isconverge = true;
 	Rcpp::List outuni1;
         Rcpp::List outuni2;
 	/*std::cout << "mu.n_elem " << mu.n_elem << std::endl;
@@ -141,8 +141,8 @@ void SPA_fast(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_
 
 	//std::cout << "check 1" << std::endl;
 
-        Rcpp::List getSaddle;
-        Rcpp::List getSaddle2;
+        Rcpp::List get_saddle;
+        Rcpp::List get_saddle2;
 
 
 	/*
@@ -163,20 +163,20 @@ void SPA_fast(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_
         {
           if( traitType == "binary"){
 		                //  arma::vec timeoutput4 = getTime();
-                getSaddle  = Get_Saddle_Prob_fast_Binom(outuni1["root"], mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
+                get_saddle  = Get_Saddle_Prob_fast_Binom(outuni1["root"], mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
 		// arma::vec timeoutput5 = getTime();
-                getSaddle2 = Get_Saddle_Prob_fast_Binom(outuni2["root"], mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
+                get_saddle2 = Get_Saddle_Prob_fast_Binom(outuni2["root"], mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
 	  //arma::vec timeoutput6 = getTime();
 	  //printTime(timeoutput4, timeoutput5, "Get_Saddle_Prob_fast_Binom");
           //printTime(timeoutput5, timeoutput6, "Get_Saddle_Prob_fast_Binom");
           }else if(traitType == "count"){
-                getSaddle  = Get_Saddle_Prob_fast_Poi(outuni1["root"], mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
-                getSaddle2 = Get_Saddle_Prob_fast_Poi(outuni2["root"], mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
+                get_saddle  = Get_Saddle_Prob_fast_Poi(outuni1["root"], mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
+                get_saddle2 = Get_Saddle_Prob_fast_Poi(outuni2["root"], mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
           }
-                if(getSaddle["isSaddle"]){
-                        p1 = getSaddle["pval"];
+                if(get_saddle["isSaddle"]){
+                        p1 = get_saddle["pval"];
                 }else{
-			Isconverge = false;
+			isconverge = false;
                         if(logp){
                                 p1 = pval_noadj-std::log(2);
                         }else{
@@ -184,11 +184,11 @@ void SPA_fast(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_
                         }
                 }
 
-                if(getSaddle2["isSaddle"]){
-                        p2 = getSaddle2["pval"];
+                if(get_saddle2["isSaddle"]){
+                        p2 = get_saddle2["pval"];
 
                 }else{
-			Isconverge = false;
+			isconverge = false;
                         if(logp){
                                 p2 = pval_noadj-std::log(2);
                         }else{
@@ -206,9 +206,9 @@ void SPA_fast(arma::vec & mu, arma::vec & g, double q, double qinv, double pval_
         }else{
                         //std::cout << "Error_Converge" << std::endl;
                         pval = pval_noadj;
-                        Isconverge=false;
+                        isconverge=false;
         }
-	isSPAConverge = Isconverge;
+	isSPAConverge = isconverge;
         //result["pvalue"] = pval;
         //result["Isconverge"] = Isconverge;
         //return(result);
@@ -222,7 +222,7 @@ double SPA_pval(arma::vec & mu, arma::vec & g, double q, double qinv, double pva
         using namespace Rcpp;
         List result;
         double p1, p2;
-        bool Isconverge = true;
+        bool isconverge = true;
         Rcpp::List outuni1;
         Rcpp::List outuni2;
         if( traitType == "binary"){
@@ -245,32 +245,32 @@ double SPA_pval(arma::vec & mu, arma::vec & g, double q, double qinv, double pva
         std::cout << "Isconverge2" << Isconverge2 << std::endl;
 */
 
-        Rcpp::List getSaddle;
-        Rcpp::List getSaddle2;
+        Rcpp::List get_saddle;
+        Rcpp::List get_saddle2;
         if(outuni1["Isconverge"]  && outuni2["Isconverge"])
         {
                 if( traitType == "binary"){
-                  getSaddle = Get_Saddle_Prob_Binom(outuni1["root"], mu, g, q, logp);
-                  getSaddle2 = Get_Saddle_Prob_Binom(outuni2["root"], mu, g, qinv, logp);
+                  get_saddle = Get_Saddle_Prob_Binom(outuni1["root"], mu, g, q, logp);
+                  get_saddle2 = Get_Saddle_Prob_Binom(outuni2["root"], mu, g, qinv, logp);
                 }else if(traitType == "survival" || traitType == "count"){
-                  getSaddle = Get_Saddle_Prob_Poi(outuni1["root"], mu, g, q, logp);
-                  getSaddle2 = Get_Saddle_Prob_Poi(outuni2["root"], mu, g, qinv, logp);
+                  get_saddle = Get_Saddle_Prob_Poi(outuni1["root"], mu, g, q, logp);
+                  get_saddle2 = Get_Saddle_Prob_Poi(outuni2["root"], mu, g, qinv, logp);
                 }
 
-                if(getSaddle["isSaddle"]){
-                        p1 = getSaddle["pval"];
+                if(get_saddle["isSaddle"]){
+                        p1 = get_saddle["pval"];
                 }else{
-                        Isconverge = false;
+                        isconverge = false;
                         if(logp){
                                 p1 = pval_noadj-std::log(2);
                         }else{
                                 p1 = pval_noadj/2;
                         }
                 }
-                if(getSaddle2["isSaddle"]){
-                        p2 = getSaddle2["pval"];
+                if(get_saddle2["isSaddle"]){
+                        p2 = get_saddle2["pval"];
                 }else{
-                        Isconverge = false;
+                        isconverge = false;
                         if(logp){
                                 p2 = pval_noadj-std::log(2);
                         }else{
@@ -288,9 +288,9 @@ double SPA_pval(arma::vec & mu, arma::vec & g, double q, double qinv, double pva
         }else {
                         //std::cout << "Error_Converge" << std::endl;
                         pval = pval_noadj;
-                        Isconverge=false;
+                        isconverge=false;
                 }
-        isSPAConverge = Isconverge;
+        isSPAConverge = isconverge;
 
         return(pval);
         //result["pvalue"] = pval;

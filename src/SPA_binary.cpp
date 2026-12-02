@@ -80,10 +80,10 @@ Rcpp::List getroot_K1_Binom(double init, arma::vec & mu, arma::vec & g, double q
 	Rcpp::List result;
 	double root;
 	int niter;
-	bool Isconverge;
+	bool isconverge;
         int rep;
-	double K1_eval, K2_eval, t, tnew, newK1;
-	double prevJump;
+	double k1_eval, k2_eval, t, tnew, new_k1;
+	double prev_jump;
 	double gpos = arma::accu( g.elem( find(g > 0) ) );
 	double gneg = arma::accu( g.elem( find(g < 0) ) );
 	//std::cout << "q is " << q << std::endl;
@@ -92,16 +92,16 @@ Rcpp::List getroot_K1_Binom(double init, arma::vec & mu, arma::vec & g, double q
 	if(q >= gpos || q <= gneg){
 		root = std::numeric_limits<double>::infinity();
 		niter = 0;
-		Isconverge = true;
+		isconverge = true;
 	} else{	
 		t = init;
-		K1_eval = K1_adj_Binom(t,mu,g,q);
-		prevJump = std::numeric_limits<double>::infinity();
+		k1_eval = K1_adj_Binom(t,mu,g,q);
+		prev_jump = std::numeric_limits<double>::infinity();
 		int rep = 1;
 		bool conv = true;
 		while(rep <= maxiter){
-			K2_eval = K2_Binom(t,mu,g);
-			tnew = t-K1_eval/K2_eval;
+			k2_eval = K2_Binom(t,mu,g);
+			tnew = t-k1_eval/k2_eval;
 			if(tnew == NA_REAL){
 				conv = false;
 				break;
@@ -119,33 +119,33 @@ Rcpp::List getroot_K1_Binom(double init, arma::vec & mu, arma::vec & g, double q
                                 break;
                         }
 
-			newK1 = K1_adj_Binom(tnew,mu,g,q);
-                        if(arma::sign(K1_eval) != arma::sign(newK1))
+			new_k1 = K1_adj_Binom(tnew,mu,g,q);
+                        if(arma::sign(k1_eval) != arma::sign(new_k1))
                         {
-                                if(std::abs(tnew-t) > (prevJump-tol))
+                                if(std::abs(tnew-t) > (prev_jump-tol))
                                 {
-                                        tnew = t + (arma::sign(newK1-K1_eval))*prevJump/2;
-                                        newK1 = K1_adj_Binom(tnew,mu,g,q);
-                                        prevJump = prevJump/2;
+                                        tnew = t + (arma::sign(new_k1-k1_eval))*prev_jump/2;
+                                        new_k1 = K1_adj_Binom(tnew,mu,g,q);
+                                        prev_jump = prev_jump/2;
                                 } else {
-                                        prevJump = std::abs(tnew-t);
+                                        prev_jump = std::abs(tnew-t);
                                 }
                         }
 
 			rep = rep + 1;
 			t = tnew;
-                        K1_eval = newK1;
+                        k1_eval = new_k1;
 		}
 		root=t;
 		niter=rep;
-		Isconverge=conv;	
+		isconverge=conv;	
 	}
 	//std::cout << "here13" << std::endl;
         //std::cout << "root: " << root << std::endl;
         //std::cout << "niter: " << niter << std::endl;
 	result["root"]	= root;
 	result["niter"] = niter;
-	result["Isconverge"] = Isconverge;
+	result["Isconverge"] = isconverge;
 	return(result);
 }
 
@@ -156,12 +156,12 @@ Rcpp::List Get_Saddle_Prob_Binom(double zeta,  arma::vec & mu, arma::vec & g, do
 {
 	double k1 = Korg_Binom(zeta, mu, g);
 	double k2 = K2_Binom(zeta, mu, g);
-	double temp1, w, v, Ztest, pval;
+	double temp1, w, v, ztest, pval;
 	double negative_infinity = - std::numeric_limits<double>::infinity();
 
 	temp1 = zeta * q - k1;
 	Rcpp::List result;
-	bool isSaddle = false;
+	bool is_saddle = false;
 	//std::cout << "k1 " << k1 << std::endl;
 	//std::cout << "k2 " << k2 << std::endl;
 	//std::cout << "temp1 " << temp1 << std::endl;
@@ -185,7 +185,7 @@ Rcpp::List Get_Saddle_Prob_Binom(double zeta,  arma::vec & mu, arma::vec & g, do
 	if(flagrun)
 	{
 		//temp1 = zeta * q - k1;
-		Ztest = w + (1/w) * std::log(v/w);
+		ztest = w + (1/w) * std::log(v/w);
 
 		//std::cout << "Ztest: " << Ztest << std::endl;
 		//std::cout << "w: " << w << std::endl;
@@ -195,19 +195,19 @@ Rcpp::List Get_Saddle_Prob_Binom(double zeta,  arma::vec & mu, arma::vec & g, do
 		double pval0;
 		
 
-		if(Ztest > 0){
-			pval0 = boost::math::cdf(complement(norm_dist,Ztest));
+		if(ztest > 0){
+			pval0 = boost::math::cdf(complement(norm_dist,ztest));
 			pval= pval0;
 			//if(logp){
 			//	pval = std::log(pval);
 			//}	
 		} else {
-			pval0 = boost::math::cdf(norm_dist,Ztest);
+			pval0 = boost::math::cdf(norm_dist,ztest);
 			pval= -1*pval0;
 			
 			//	-Rcpp::pnorm( Ztest, mean = 0.0, sd = 1.0, lower = true, log = logp );
 		}
-		isSaddle = true;
+		is_saddle = true;
 	} else {
 			if(logp)
 			{
@@ -217,7 +217,7 @@ Rcpp::List Get_Saddle_Prob_Binom(double zeta,  arma::vec & mu, arma::vec & g, do
 			}
 	}
 	result["pval"] = pval;
-	result["isSaddle"] = isSaddle;	
+	result["isSaddle"] = is_saddle;	
 	return(result);
 }
 
@@ -228,7 +228,7 @@ Rcpp::List SPA_binary(arma::vec & mu, arma::vec & g, double q, double qinv, doub
 	using namespace Rcpp;
 	List result;
 	double p1, p2, pval;
-	bool Isconverge = true;
+	bool isconverge = true;
 	Rcpp::List outuni1 = getroot_K1_Binom(0, mu, g, q, tol);
 	Rcpp::List outuni2 = getroot_K1_Binom(0, mu, g, qinv, tol);
 	//double outuni1root = outuni1["root"];
@@ -242,15 +242,15 @@ Rcpp::List SPA_binary(arma::vec & mu, arma::vec & g, double q, double qinv, doub
         //std::cout << "Isconverge2" << Isconverge2 << std::endl;
 
 
-	Rcpp::List getSaddle;
-        Rcpp::List getSaddle2;
+	Rcpp::List get_saddle;
+        Rcpp::List get_saddle2;
 	if(outuni1["Isconverge"]  && outuni2["Isconverge"])
 	{
 		//std::cout << "q is " << q << " 3 qinv is " << qinv << std::endl;
-		getSaddle = Get_Saddle_Prob_Binom(outuni1["root"], mu, g, q, logp);
+		get_saddle = Get_Saddle_Prob_Binom(outuni1["root"], mu, g, q, logp);
 
-		if(getSaddle["isSaddle"]){
-			p1 = getSaddle["pval"];
+		if(get_saddle["isSaddle"]){
+			p1 = get_saddle["pval"];
 		}else{	
 
 			if(logp){
@@ -259,9 +259,9 @@ Rcpp::List SPA_binary(arma::vec & mu, arma::vec & g, double q, double qinv, doub
 				p1 = pval_noadj/2;	
 			}	
 		}
-		getSaddle2 = Get_Saddle_Prob_Binom(outuni2["root"], mu, g, qinv, logp);
-		if(getSaddle2["isSaddle"]){
-                        p2 = getSaddle2["pval"];
+		get_saddle2 = Get_Saddle_Prob_Binom(outuni2["root"], mu, g, qinv, logp);
+		if(get_saddle2["isSaddle"]){
+                        p2 = get_saddle2["pval"];
                 }else{
 			if(logp){
                                 p2 = pval_noadj-std::log(2);
@@ -277,14 +277,14 @@ Rcpp::List SPA_binary(arma::vec & mu, arma::vec & g, double q, double qinv, doub
 		} else {
 			pval = std::abs(p1)+std::abs(p2);
 		}
-		Isconverge=true;
+		isconverge=true;
 	}else {
  			//std::cout << "Error_Converge" << std::endl;
 			pval = pval_noadj;
-			Isconverge=false;	
+			isconverge=false;	
 		}		
 	result["pvalue"] = pval;
-	result["Isconverge"] = Isconverge;
+	result["Isconverge"] = isconverge;
 	return(result);
 }
 
@@ -343,25 +343,25 @@ Rcpp::List getroot_K1_fast_Binom(double init, arma::vec & mu, arma::vec & g, dou
 	Rcpp::List result;
 	double root;
 	int niter;
-	bool Isconverge;
+	bool isconverge;
         int rep;
-	double K1_eval, K2_eval, t, tnew, newK1;
-	double prevJump;
+	double k1_eval, k2_eval, t, tnew, new_k1;
+	double prev_jump;
 	double gpos = arma::accu( g.elem( find(g > 0) ) );
 	double gneg = arma::accu( g.elem( find(g < 0) ) );
 	if(q >= gpos || q <= gneg){
 		root = std::numeric_limits<double>::infinity();
 		niter = 0;
-		Isconverge = true;
+		isconverge = true;
 	} else{	
 		t = init;
-		K1_eval = K1_adj_fast_Binom(t,mu,g,q,gNA,gNB,muNA,muNB,NAmu, NAsigma);
-		prevJump = std::numeric_limits<double>::infinity();
+		k1_eval = K1_adj_fast_Binom(t,mu,g,q,gNA,gNB,muNA,muNB,NAmu, NAsigma);
+		prev_jump = std::numeric_limits<double>::infinity();
 		int rep = 1;
 		bool conv = true;
 		while(rep <= maxiter){
-			K2_eval = K2_fast_Binom(t,mu,g, gNA,gNB,muNA,muNB,NAmu, NAsigma);
-			tnew = t-K1_eval/K2_eval;
+			k2_eval = K2_fast_Binom(t,mu,g, gNA,gNB,muNA,muNB,NAmu, NAsigma);
+			tnew = t-k1_eval/k2_eval;
 			if(tnew == NA_REAL){
 				conv = false;
 				break;
@@ -379,30 +379,30 @@ Rcpp::List getroot_K1_fast_Binom(double init, arma::vec & mu, arma::vec & g, dou
                                 break;
                         }
 
-			newK1 = K1_adj_fast_Binom(tnew,mu,g,q, gNA,gNB,muNA,muNB,NAmu, NAsigma);
-                        if((K1_eval * newK1) < 0)
+			new_k1 = K1_adj_fast_Binom(tnew,mu,g,q, gNA,gNB,muNA,muNB,NAmu, NAsigma);
+                        if((k1_eval * new_k1) < 0)
                         {
-                                if(std::abs(tnew-t) > (prevJump-tol))
+                                if(std::abs(tnew-t) > (prev_jump-tol))
                                 {
-                                        tnew = t + (arma::sign(newK1-K1_eval))*prevJump/2;
-                                        newK1 = K1_adj_fast_Binom(tnew,mu,g,q, gNA,gNB,muNA,muNB,NAmu, NAsigma);
-                                        prevJump = prevJump/2;
+                                        tnew = t + (arma::sign(new_k1-k1_eval))*prev_jump/2;
+                                        new_k1 = K1_adj_fast_Binom(tnew,mu,g,q, gNA,gNB,muNA,muNB,NAmu, NAsigma);
+                                        prev_jump = prev_jump/2;
                                 } else {
-                                        prevJump = std::abs(tnew-t);
+                                        prev_jump = std::abs(tnew-t);
                                 }
                         }
 
 			rep = rep + 1;
 			t = tnew;
-                        K1_eval = newK1;
+                        k1_eval = new_k1;
 		}
 		root=t;
 		niter=rep;
-		Isconverge=conv;	
+		isconverge=conv;	
 	}
 	result["root"]	= root;
 	result["niter"] = niter;
-	result["Isconverge"] = Isconverge;
+	result["Isconverge"] = isconverge;
 	return(result);
 }
 
@@ -413,11 +413,11 @@ Rcpp::List Get_Saddle_Prob_fast_Binom(double zeta,  arma::vec & mu, arma::vec & 
 {
 	double k1 = Korg_fast_Binom(zeta, mu, g,  gNA,gNB,muNA,muNB,NAmu, NAsigma);
 	double k2 = K2_fast_Binom(zeta, mu, g,  gNA,gNB,muNA,muNB,NAmu, NAsigma);
-	double temp1, w, v, Ztest, pval;
+	double temp1, w, v, ztest, pval;
 	double negative_infinity = - std::numeric_limits<double>::infinity();
 	temp1 = zeta * q - k1;
 	Rcpp::List result;
-	bool isSaddle = false; 
+	bool is_saddle = false; 
 
 
 	bool flagrun=false;
@@ -437,28 +437,28 @@ Rcpp::List Get_Saddle_Prob_fast_Binom(double zeta,  arma::vec & mu, arma::vec & 
 		//temp1 = zeta * q - k1;
 		//w = arma::sign(zeta) * std::sqrt(2 *temp1);
 		//v = zeta *  std::sqrt(k2);
-		Ztest = w + (1/w) * std::log(v/w);
+		ztest = w + (1/w) * std::log(v/w);
 	
 		           boost::math::normal norm_dist(0,1);
                 double pval0;
 
 
 
-		if(Ztest > 0){
-			pval0 = boost::math::cdf(complement(norm_dist,Ztest));
+		if(ztest > 0){
+			pval0 = boost::math::cdf(complement(norm_dist,ztest));
 
 			pval=pval0;
 			//if(logp){
 			//	pval = std::log(pval);
 			//}	
 		} else {
-			pval0 = boost::math::cdf(norm_dist,Ztest);
+			pval0 = boost::math::cdf(norm_dist,ztest);
 
 			pval= -pval0;
 			
 			//	-Rcpp::pnorm( Ztest, mean = 0.0, sd = 1.0, lower = true, log = logp );
 		}
-		isSaddle = true;
+		is_saddle = true;
 		} else {
 			if(logp)
 			{
@@ -468,7 +468,7 @@ Rcpp::List Get_Saddle_Prob_fast_Binom(double zeta,  arma::vec & mu, arma::vec & 
 			}
 		}
 	  result["pval"] = pval;
-        result["isSaddle"] = isSaddle;
+        result["isSaddle"] = is_saddle;
         return(result);
 
 
@@ -481,21 +481,21 @@ Rcpp::List SPA_binary_fast(arma::vec & mu, arma::vec & g, double q, double qinv,
 	using namespace Rcpp;
 	List result;
 	double p1, p2, pval;
-	bool Isconverge = true;
+	bool isconverge = true;
 	Rcpp::List outuni1 = getroot_K1_fast_Binom(0, mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, tol);
 	//double qinv = -1*q;
 	Rcpp::List outuni2 = getroot_K1_fast_Binom(0, mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, tol);
 	//std::cout << "outuni1root" << outuni1["root"] << std::endl;
 	//std::cout << "outuni2root" << outuni2["root"] << std::endl;
 
-	Rcpp::List getSaddle;
-	Rcpp::List getSaddle2;
+	Rcpp::List get_saddle;
+	Rcpp::List get_saddle2;
 	if(outuni1["Isconverge"]  && outuni2["Isconverge"])
 	{
 		
-		getSaddle  = Get_Saddle_Prob_fast_Binom(outuni1["root"], mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
-		if(getSaddle["isSaddle"]){
-			p1 = getSaddle["pval"];
+		get_saddle  = Get_Saddle_Prob_fast_Binom(outuni1["root"], mu, g, q, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
+		if(get_saddle["isSaddle"]){
+			p1 = get_saddle["pval"];
 		}else{	
 
 		        if(logp){
@@ -505,9 +505,9 @@ Rcpp::List SPA_binary_fast(arma::vec & mu, arma::vec & g, double q, double qinv,
 			}	
 		}
 
-		getSaddle2 = Get_Saddle_Prob_fast_Binom(outuni2["root"], mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
-		if(getSaddle2["isSaddle"]){
-			p2 = getSaddle2["pval"];
+		get_saddle2 = Get_Saddle_Prob_fast_Binom(outuni2["root"], mu, g, qinv, gNA,gNB,muNA,muNB,NAmu, NAsigma, logp);
+		if(get_saddle2["isSaddle"]){
+			p2 = get_saddle2["pval"];
 		
 		}else{
 			if(logp){
@@ -523,14 +523,14 @@ Rcpp::List SPA_binary_fast(arma::vec & mu, arma::vec & g, double q, double qinv,
 			pval = std::abs(p1)+std::abs(p2);
 			//std::cout << "p1 " << p1 << "p2 " << p2 << std::endl; 
 		}
-		Isconverge=true;
+		isconverge=true;
 	}else {
  			//std::cout << "Error_Converge" << std::endl;
 			pval = pval_noadj;
-			Isconverge=false;	
+			isconverge=false;	
 		}		
 	result["pvalue"] = pval;
-	result["Isconverge"] = Isconverge;
+	result["Isconverge"] = isconverge;
 	return(result);
 }
 

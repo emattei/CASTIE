@@ -107,9 +107,9 @@ class SAIGEClass
       //arma::m_var2m;
   ////////////////////// -------------------- functions ---------------------------------- //////////////////////
 
-      approxfun::approxfunClass m_K_0_emp;
-      approxfun::approxfunClass m_K_1_emp;
-      approxfun::approxfunClass m_K_2_emp;
+      approxfun::ApproxfunClass m_K_0_emp;
+      approxfun::ApproxfunClass m_K_1_emp;
+      approxfun::ApproxfunClass m_K_2_emp;
       arma::mat m_cumul;
       double m_varResid;
 

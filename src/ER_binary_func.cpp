@@ -11,20 +11,20 @@
 
 //https://github.com/cran/SKAT/blob/ebad53e501f67070f4858c76eb420d9e0ba28219/src/Binary_global.cpp#L118
 
-void GetProb_new(int k, int ngroup, int ncase, int* group, double* weight, double* prob){    
+void get_prob_new(int t_k, int t_ngroup, int t_ncase, int* t_group, double* t_weight, double* t_prob){    
     HyperGeo geo;
-    geo.Run(k,ngroup,ncase, group, weight);
-    geo.Get_lprob(prob);
+    geo.Run(t_k,t_ngroup,t_ncase, t_group, t_weight);
+    geo.Get_lprob(t_prob);
     
 }
 
 
-void SKATExactBin_ComputeProb_Group(arma::uvec & idx, arma::uvec & idxCompVec, arma::vec & pi1, uint32_t n, uint32_t ncase, int type_group, std::vector<double> & prob){
+void skat_exact_bin_compute_prob_group(arma::uvec & t_idx, arma::uvec & t_idx_comp_vec, arma::vec & t_pi1, uint32_t t_n, uint32_t t_ncase, int t_type_group, std::vector<double> & t_prob){
 
-	uint32_t k = idx.n_elem;
+	uint32_t k = t_idx.n_elem;
 	int ngroup1 = 10;  //use the default value as ER will only be used for variants with MAC <= 10;
-	arma::vec p1 = pi1(idx);
-	arma::vec p2 = pi1(idxCompVec);
+	arma::vec p1 = t_pi1(t_idx);
+	arma::vec p2 = t_pi1(t_idx_comp_vec);
 		
 	arma::uvec id_temp = arma::find(p1 >= 1);
 	
@@ -37,28 +37,28 @@ void SKATExactBin_ComputeProb_Group(arma::uvec & idx, arma::uvec & idxCompVec, a
 
 	std::vector<double> weight;
 	std::vector<int> group;
-	arma::uvec a1Vec, a2Vec, IDX;
+	arma::uvec a1_vec, a2_vec, idx;
 	double a1, a2, p1temp, p2temp, oddtemp, p2oddtemp;
-	arma::vec p1tempVec;
+	arma::vec p1temp_vec;
 
 	for(int i = 0; i < ngroup1; i++){
 		a1 = double(i) / ngroup1;
 		a2 = double(i + 1) / ngroup1;
 		if((i+1) < ngroup1){
-			a1Vec = arma::find(p1 >= a1);				
-			a2Vec = arma::find(p1 < a2);				
+			a1_vec = arma::find(p1 >= a1);				
+			a2_vec = arma::find(p1 < a2);				
 		}else{	
-			a1Vec = arma::find(p1 >= a1);				
-			a2Vec = arma::find(p1 <= a2);					
+			a1_vec = arma::find(p1 >= a1);				
+			a2_vec = arma::find(p1 <= a2);					
 		}
-		IDX = arma::intersect(a1Vec, a2Vec);
+		idx = arma::intersect(a1_vec, a2_vec);
 		
-		if(IDX.n_elem > 0){
-			p1tempVec = p1(IDX);
-			p1temp = arma::mean(p1tempVec);
+		if(idx.n_elem > 0){
+			p1temp_vec = p1(idx);
+			p1temp = arma::mean(p1temp_vec);
 			oddtemp = p1temp/(1-p1temp);
 			weight.push_back(oddtemp);
-			group.push_back(IDX.n_elem);
+			group.push_back(idx.n_elem);
 		}	
         }
 	p2temp = arma::mean(p2);
@@ -68,33 +68,33 @@ void SKATExactBin_ComputeProb_Group(arma::uvec & idx, arma::uvec & idxCompVec, a
 	for(int i = 0; i < weight.size(); i++){	
 		weight[i] = weight[i] / p2oddtemp;
 	}
-	group.push_back(n-k);
+	group.push_back(t_n-k);
 	//std::vector<double> prob_k(k+1, 0.0);
 	int ngroup = group.size();
-	int ncasei = int(ncase);
-	GetProb_new(k, ngroup, ncasei, &group[0], &weight[0], &prob[0]);
+	int ncasei = int(t_ncase);
+	get_prob_new(k, ngroup, ncasei, &group[0], &weight[0], &t_prob[0]);
 }
 
 
-int fact(int n) {
-	if (n == 0 || n == 1){
+int fact(int t_n) {
+	if (t_n == 0 || t_n == 1){
    		return 1;
 	}else{
-   		return n * fact(n - 1);
+   		return t_n * fact(t_n - 1);
    	}
 }
 
-int n_choose_r(int n, int r){
+int n_choose_r(int t_n, int t_r){
 	int comb;
-	comb = fact(n) / (fact(r) * fact(n-r));	
+	comb = fact(t_n) / (fact(t_r) * fact(t_n-t_r));	
 	return(comb);
 }
 
 
-void Get_Total_K(int k, std::vector<int> & n_total_k){
+void get_total_k(int t_k, std::vector<int> & t_n_total_k){
 	//std::vector<int> n_total_k(k+1, 0);
-	for(int i = 0; i <= k; i++){
-		n_total_k[i] = n_choose_r(k, i);
+	for(int i = 0; i <= t_k; i++){
+		t_n_total_k[i] = n_choose_r(t_k, i);
 	}	
 	//Rcpp::List re;
 	//int ntotal = std::accumulate(n_total_k.begin(),n_total_k.end(),0);
@@ -103,32 +103,32 @@ void Get_Total_K(int k, std::vector<int> & n_total_k){
         //return(re);
 }
 
-void SKATExactBin_ComputProb_New(arma::uvec & idx, arma::uvec & idxCompVec, arma::vec & pi1, uint32_t n, uint32_t ncase, int NResampling, int ExactMax, int test_type, int type_group, std::vector<double> & prob, std::vector<int> & IsExactVec, std::vector<int> & n_total_k, int & n_total, bool & Is_ExactP){
+void skat_exact_bin_comput_prob_new(arma::uvec & t_idx, arma::uvec & t_idx_comp_vec, arma::vec & t_pi1, uint32_t t_n, uint32_t t_ncase, int t_n_resampling, int t_exact_max, int t_test_type, int t_type_group, std::vector<double> & t_prob, std::vector<int> & t_is_exact_vec, std::vector<int> & t_n_total_k, int & t_n_total, bool & t_is_exact_p){
 	
-        uint32_t k = idx.n_elem;
+        uint32_t k = t_idx.n_elem;
         //arma::vec p1 = pi1(idx);
 
 	//std::vector<double> prob(k+1, 0.0);
-	SKATExactBin_ComputeProb_Group(idx, idxCompVec, pi1, n, ncase, type_group, prob);
+	skat_exact_bin_compute_prob_group(t_idx, t_idx_comp_vec, t_pi1, t_n, t_ncase, t_type_group, t_prob);
 
 
 	//std::vector<int> IsExactVec(k+1, 1);
 		
 	//Rcpp::List obj_total = Get_Total_K(k);
-	Get_Total_K(k, n_total_k);
-	n_total = std::accumulate(n_total_k.begin(),n_total_k.end(),0);
+	get_total_k(k, t_n_total_k);
+	t_n_total = std::accumulate(t_n_total_k.begin(),t_n_total_k.end(),0);
 	//std::vector<int> n_total_k = obj_total["n_total_k"];
-	Is_ExactP = true;
-	if(n_total > NResampling){
+	t_is_exact_p = true;
+	if(t_n_total > t_n_resampling){
 		for(int i = 0; i <= k; i++){
-			if(n_total_k[i] > ExactMax){
-				n_total_k[i] = int(ceil(NResampling * prob[i]));
-				IsExactVec[i] = 0;
+			if(t_n_total_k[i] > t_exact_max){
+				t_n_total_k[i] = int(ceil(t_n_resampling * t_prob[i]));
+				t_is_exact_vec[i] = 0;
 			}	
 		}
-		Is_ExactP = false;
+		t_is_exact_p = false;
 	}	
-	n_total = std::accumulate(n_total_k.begin(),n_total_k.end(),0);
+	t_n_total = std::accumulate(t_n_total_k.begin(),t_n_total_k.end(),0);
 
 	//Rcpp::List re;
         //re["prob"] = prob;
@@ -145,19 +145,19 @@ void SKATExactBin_ComputProb_New(arma::uvec & idx, arma::uvec & idxCompVec, arma
 
 
 
-void  Get_Res_Arrays(arma::mat & res_out, arma::uvec & idx, std::vector<int> & resarray, int & nres, std::vector<int> & nres_k){
+void  get_res_arrays(arma::mat & t_res_out, arma::uvec & t_idx, std::vector<int> & t_resarray, int & t_nres, std::vector<int> & t_nres_k){
 	//nres = res_out.n_cols;
 	//std::vector<int> nres_k(nres, 0);
 	arma::vec res_out_colvec;
 	//std::vector<int> resarray;
-	for(int i = 0; i < nres; i++){
-		 res_out_colvec = res_out.col(i);
+	for(int i = 0; i < t_nres; i++){
+		 res_out_colvec = t_res_out.col(i);
 		 arma::uvec res_out_i = arma::find( res_out_colvec > 0);
 		 arma::uvec res_out_i_s = arma::sort(res_out_i);
 		 int res_out_i_s_k = res_out_i_s.n_elem;
-		 nres_k[i] = res_out_i_s.n_elem;
+		 t_nres_k[i] = res_out_i_s.n_elem;
 		 for(int k = 0; k < res_out_i_s_k; k++){
-			resarray.push_back(res_out_i_s(k));
+			t_resarray.push_back(res_out_i_s(k));
 		 }	 
 	}
 
@@ -169,42 +169,42 @@ void  Get_Res_Arrays(arma::mat & res_out, arma::uvec & idx, std::vector<int> & r
 }
 
 
-std::vector< std::vector<double> > mat_to_std_vec(arma::mat &A) { 
+std::vector< std::vector<double> > mat_to_std_vec(arma::mat &t_a) { 
 
-    std::vector< std::vector<double> > V(A.n_rows);
-    typedef std::vector<double> stdvec;
-    for (size_t i = 0; i < A.n_rows; ++i) {
-        V[i] = arma::conv_to< stdvec >::from(A.row(i));
+    std::vector< std::vector<double> > v(t_a.n_rows);
+    typedef std::vector<double> Stdvec;
+    for (size_t i = 0; i < t_a.n_rows; ++i) {
+        v[i] = arma::conv_to< Stdvec >::from(t_a.row(i));
     };
-    return V;
+    return v;
 
 
 }
 
 
-double SKATExactBin_Work(arma::mat & Z, arma::vec & res, arma::vec & pi1, uint32_t ncase, arma::uvec & idx, arma::uvec & idxCompVec, arma::mat & res_out, int NResampling, int ExactMax, double epsilon, int test_type){
+double skat_exact_bin_work(arma::mat & t_z, arma::vec & t_res, arma::vec & t_pi1, uint32_t t_ncase, arma::uvec & t_idx, arma::uvec & t_idx_comp_vec, arma::mat & t_res_out, int t_n_resampling, int t_exact_max, double t_epsilon, int t_test_type){
 
-        uint32_t n = res.n_elem;
-        arma::vec p1 = pi1(idx);
-        arma::vec p2 = pi1(idxCompVec);
+        uint32_t n = t_res.n_elem;
+        arma::vec p1 = t_pi1(t_idx);
+        arma::vec p2 = t_pi1(t_idx_comp_vec);
 
-	arma::mat Z_1 = Z.rows(idx);
-	arma::mat Z1temp = (Z_1 % (-p1)).t();
-	arma::vec Z0 = arma::vectorise(Z1temp);
+	arma::mat z_1 = t_z.rows(t_idx);
+	arma::mat z1temp = (z_1 % (-p1)).t();
+	arma::vec z0 = arma::vectorise(z1temp);
 
-	arma::mat Z1temp2 = (Z_1 % (1-p1)).t();
-	arma::vec Z1 =  arma::vectorise(Z1temp2);
+	arma::mat z1temp2 = (z_1 % (1-p1)).t();
+	arma::vec z1 =  arma::vectorise(z1temp2);
 
-	uint32_t m = Z_1.n_cols;
-	int k = idx.n_elem;
+	uint32_t m = z_1.n_cols;
+	int k = t_idx.n_elem;
 	std::vector<int> n_total_k(k+1, 0);
 
 	std::vector<double> prob(k+1, 0.0);
-	std::vector<int> IsExactVec(k+1, 1);
+	std::vector<int> is_exact_vec(k+1, 1);
 
 	int n_total = 0;
-	bool Is_ExactP = false;
-	SKATExactBin_ComputProb_New(idx, idxCompVec, pi1, n, ncase, NResampling, ExactMax, test_type, 2, prob, IsExactVec, n_total_k, n_total, Is_ExactP); 
+	bool is_exact_p = false;
+	skat_exact_bin_comput_prob_new(t_idx, t_idx_comp_vec, t_pi1, n, t_ncase, t_n_resampling, t_exact_max, t_test_type, 2, prob, is_exact_vec, n_total_k, n_total, is_exact_p); 
 			
 	
 	double p1mean = arma::mean(p1);
@@ -212,37 +212,37 @@ double SKATExactBin_Work(arma::mat & Z, arma::vec & res, arma::vec & pi1, uint32
 	arma::vec odds = p1 / (1 - p1);
 	int test_type_new=1;
 
-	if(res_out.is_empty()){
-		res_out = res(idx);
+	if(t_res_out.is_empty()){
+		t_res_out = t_res(t_idx);
         }else{
-		arma::vec res_out2 = arma::join_cols(res(idx), res_out(idx));
-		res_out.resize(res_out2.n_elem);
-		res_out = res_out2;
+		arma::vec res_out2 = arma::join_cols(t_res(t_idx), t_res_out(t_idx));
+		t_res_out.resize(res_out2.n_elem);
+		t_res_out = res_out2;
 	}	
 
 
 	std::vector<int> resarray;
-	int nres = res_out.n_cols;
+	int nres = t_res_out.n_cols;
 	std::vector<int> nres_k(nres, 0);
 	
-	Get_Res_Arrays(res_out, idx, resarray, nres, nres_k);
+	get_res_arrays(t_res_out, t_idx, resarray, nres, nres_k);
 	std::vector<double> pval(nres, 0.0); 
 	std::vector<double> pval1(nres, 0.0); 
-	double minP = 100;
+	double min_p = 100;
 	
-	typedef std::vector<double> stdvec;
-	stdvec Z1std = arma::conv_to< stdvec >::from(Z1);
-	stdvec Z0std = arma::conv_to< stdvec >::from(Z0);
-	stdvec oddsstd = arma::conv_to< stdvec >::from(odds);
-	stdvec p1_adjstd = arma::conv_to< stdvec >::from(p1_adj);
+	typedef std::vector<double> Stdvec;
+	Stdvec z1std = arma::conv_to< Stdvec >::from(z1);
+	Stdvec z0std = arma::conv_to< Stdvec >::from(z0);
+	Stdvec oddsstd = arma::conv_to< Stdvec >::from(odds);
+	Stdvec p1_adjstd = arma::conv_to< Stdvec >::from(p1_adj);
 
-	typedef std::vector<int> istdvec;
+	typedef std::vector<int> Istdvec;
 	//istdvec nres_kstd = arma::conv_to< istdvec >::from(re_arr["nres_k"]);	
 	//istdvec n_total_kstd = arma::conv_to< istdvec >::from(pr["n_total_k"]);
 	//istdvec IsExactstd = arma::conv_to< istdvec >::from(pr["IsExact"]);
 
 
-	SKAT_Exact(&resarray[0], nres, &nres_k[0], &Z0std[0], &Z1std[0], k, m, n_total, &n_total_k[0], &prob[0], &oddsstd[0], &p1_adjstd[0], &IsExactVec[0], &pval[0], &pval1[0], &minP, test_type_new, epsilon);
+	SKAT_Exact(&resarray[0], nres, &nres_k[0], &z0std[0], &z1std[0], k, m, n_total, &n_total_k[0], &prob[0], &oddsstd[0], &p1_adjstd[0], &is_exact_vec[0], &pval[0], &pval1[0], &min_p, test_type_new, t_epsilon);
 
 	//arma::mat pval_re(pval.size(),2);
 

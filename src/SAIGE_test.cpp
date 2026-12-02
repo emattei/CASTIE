@@ -175,9 +175,9 @@ m_is_gxe = t_is_gxe;
    //m_mu_sample = (g_I_longl_mat.t()) * m_mu;
    m_is_EmpSPA = false;
    if(t_is_EmpSPA){
-      m_K_0_emp.setApproxFun(t_cumul.col(0), t_cumul.col(1));
-      m_K_1_emp.setApproxFun(t_cumul.col(0), t_cumul.col(2));
-      m_K_2_emp.setApproxFun(t_cumul.col(0), t_cumul.col(3));
+      m_K_0_emp.set_approx_fun(t_cumul.col(0), t_cumul.col(1));
+      m_K_1_emp.set_approx_fun(t_cumul.col(0), t_cumul.col(2));
+      m_K_2_emp.set_approx_fun(t_cumul.col(0), t_cumul.col(3));
       m_is_EmpSPA = t_is_EmpSPA;
       m_cumul = t_cumul;
       m_varResid = arma::var(m_res);
@@ -1433,7 +1433,7 @@ double SAIGEClass::EmpSPA_K_0(double t,
 {
     double t_adjG0 = t * adjG0;
     arma::vec t_adjG1 = t * adjG1;
-    double out = N0 * m_K_0_emp.getValue(t_adjG0) + arma::sum(m_K_0_emp.getVector(t_adjG1));
+    double out = N0 * m_K_0_emp.get_value(t_adjG0) + arma::sum(m_K_0_emp.get_vector(t_adjG1));
     return out;
 }
 
@@ -1445,7 +1445,7 @@ double SAIGEClass::EmpSPA_K_1(double t,
 {
     double t_adjG0 = t * adjG0;
     arma::vec t_adjG1 = t * adjG1;
-    double out = N0 * adjG0 * m_K_1_emp.getValue(t_adjG0) + arma::sum(adjG1 % m_K_1_emp.getVector(t_adjG1)) - q2;
+    double out = N0 * adjG0 * m_K_1_emp.get_value(t_adjG0) + arma::sum(adjG1 % m_K_1_emp.get_vector(t_adjG1)) - q2;
     return out;
 }
 
@@ -1457,7 +1457,7 @@ double SAIGEClass::EmpSPA_K_2(double t,
 {
     double t_adjG0 = t * adjG0;
     arma::vec t_adjG1 = t * adjG1;
-    double out = N0 * pow(adjG0, 2) * m_K_2_emp.getValue(t_adjG0) + arma::sum(pow(adjG1, 2) % m_K_2_emp.getVector(t_adjG1));
+    double out = N0 * pow(adjG0, 2) * m_K_2_emp.get_value(t_adjG0) + arma::sum(pow(adjG1, 2) % m_K_2_emp.get_vector(t_adjG1));
     return out;
 }
 
