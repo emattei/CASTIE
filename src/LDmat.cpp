@@ -4,9 +4,6 @@
 #include <RcppArmadillo.h>
 
 #include <vector>
-#include <thread>         // std::this_thread::sleep_for
-#include <chrono>         // std::chrono::seconds
-// std::this_thread::sleep_for (std::chrono::seconds(1));
 #include <cstdio>         // std::remove
 #include <fstream>
 #include <string.h>
@@ -18,24 +15,10 @@
 
 #include "LDmat.hpp"
 #include "Main.hpp"
-#include "PLINK.hpp"
-#include "BGEN.hpp"
-#include "VCF.hpp"
-#include "SAIGE_test.hpp"
 #include "UTIL.hpp"
 #include "genotype_index.hpp"
-#include "CCT.hpp"
 
 #include <Rcpp.h>
-#include "getMem.hpp"
-
-#include <boost/math/distributions/beta.hpp>
-
-// global objects for different genotype formats
-
-static PLINK::PlinkClass* ptr_gPLINKobj = NULL;
-static BGEN::BgenClass* ptr_gBGENobj = NULL;
-static VCF::VcfClass* ptr_gVCFobj = NULL;
 
 
 std::ofstream OutFile_single_LDmat;

@@ -35,8 +35,6 @@ namespace VCF {
  
    bool m_isVcfOpen; 
     
-  public:
- 
    //savvy objects for streaming vcf files
    //savvy::reader m_marker_file{""};
    //VcfHeader header;
@@ -47,6 +45,15 @@ namespace VCF {
    savvy::reader m_marker_file{""};
    variant_group_iterator m_it_;
 
+   bool set_vcf_obj(const std::string & t_vcfFileName,
+                  const std::string & t_vcfFileIndex,
+                  const std::string & t_vcfField);
+   void set_pos_sample_in_vcf(std::vector<std::string> & t_SampleInModel);
+   void set_is_sparse_dosage_in_vcf (bool t_isSparseDosageInVcf);
+   void read_sample_ids();
+
+  public:
+
    VcfClass(std::string t_vcfFileName,
             std::string t_vcfFileIndex,
             std::string t_vcfField,
@@ -54,10 +61,6 @@ namespace VCF {
             std::vector<std::string> t_SampleInModel);
  
  
-   // setup VcfClass
-   bool setVcfObj(const std::string & t_vcfFileName,
-                  const std::string & t_vcfFileIndex,
-                  const std::string & t_vcfField);
    //set up the iterator 
    void set_iterator(std::string & variantList);
    void set_iterator(std::string & chrom, int & beg_pd, int & end_pd);
@@ -65,8 +68,6 @@ namespace VCF {
    void move_forward_iterator(int i);
 
    bool check_iterator_end();
-   void setPosSampleInVcf(std::vector<std::string> & t_SampleInModel);
-   void setIsSparseDosageInVcf (bool t_isSparseDosageInVcf);
  
    // get t_dosage/genotypes of one marker
 
@@ -90,13 +91,8 @@ namespace VCF {
 				  bool t_isImputation);
 
 
-    void getSampleIDlist_vcfMatrix(); 
     uint32_t getN0(){return m_N0;}
     uint32_t getN(){return m_N;}
-    uint32_t getM0(){return m_M0;}
-    uint32_t getM(){return m_M;}
-
-    void closegenofile(){};
 
 
     bool getOneMarker_ID(std::string& t_ref,       // REF allele

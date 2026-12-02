@@ -6,7 +6,6 @@
 
 #include <boost/algorithm/string.hpp>
 #include "PLINK.hpp"
-#include "UTIL.hpp"
 
 #include <RcppArmadilloExtensions/sample.h> // sample
 #include <string>
@@ -28,8 +27,8 @@ PlinkClass::PlinkClass(std::string t_bimFile,
                        std::string t_AlleleOrder)
 {
   try {
-    setPlinkobj(t_bimFile, t_famFile, t_bedFile);
-  } catch (...) { closegenofile(); throw; }  // a throwing constructor never runs the destructor
+    set_plink_obj(t_bimFile, t_famFile, t_bedFile);
+  } catch (...) { close_geno_file(); throw; }  // a throwing constructor never runs the destructor
   //setPosSampleInPlink(t_SampleInModel);
   m_AlleleOrder = t_AlleleOrder;
 }
@@ -37,7 +36,7 @@ PlinkClass::PlinkClass(std::string t_bimFile,
 
 
 // set PlinkClass by reading PLINK files
-void PlinkClass::setPlinkobj(std::string t_bimFile,
+void PlinkClass::set_plink_obj(std::string t_bimFile,
                              std::string t_famFile,
                              std::string t_bedFile)
 {
@@ -164,7 +163,7 @@ void PlinkClass::setPosSampleInPlink(std::vector<std::string> & t_SampleInModel)
 //   return posMarkerInPlink;
 // }
 
-void PlinkClass::closegenofile(){
+void PlinkClass::close_geno_file(){
         if (m_fin) fclose(m_fin);
         m_fin = NULL;
 	//m_ibedFile.close();

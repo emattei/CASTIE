@@ -61,8 +61,22 @@ double add_logp(double p1, double p2);
 
 double calculatePearsonCorrelation(arma::vec& x, arma::vec& y);
 
-// Flushes, closes and clears the streams; returns the first of t_names whose write, flush or close failed, else "".
-std::string close_outfiles(std::vector<std::ofstream> & t_streams, std::vector<std::string> & t_names);
+// Output streams kept open across chunks, each with its file name so a write failure can name its file.
+class OutfileSet {
+  std::vector<std::ofstream> streams;
+  std::vector<std::string> names;
+public:
+  std::ofstream & stream(unsigned int t_i){ return streams.at(t_i); }
+  const std::string & name(unsigned int t_i) const { return names.at(t_i); }
+  // Opens t_file (appending if t_append) and records it, also when the open fails; returns its stream.
+  std::ofstream & open(const std::string & t_file, bool t_append);
+  // Records a stream that stays closed, so indices still line up by trait.
+  void add_closed(const std::string & t_file);
+  // Flushes the open streams; raises an R error naming the first whose flush fails.
+  void flush();
+  // Flushes, closes and clears the streams; returns the first file whose write, flush or close failed, else "".
+  std::string close();
+};
 
 // Removes a temp file. A failure is reported on stderr, not raised; a file already gone is no failure.
 void remove_temp_file(const std::string & t_file);

@@ -223,19 +223,40 @@ double calculatePearsonCorrelation(arma::vec& x, arma::vec& y) {
     return covariance / (stddev_x * stddev_y);
 }
 
-std::string close_outfiles(std::vector<std::ofstream> & t_streams, std::vector<std::string> & t_names){
+std::ofstream & OutfileSet::open(const std::string & t_file, bool t_append){
+  add_closed(t_file);
+  if(t_append){
+    streams.back().open(t_file.c_str(), std::ofstream::out | std::ofstream::app);
+  }else{
+    streams.back().open(t_file.c_str());
+  }
+  return streams.back();
+}
+
+void OutfileSet::add_closed(const std::string & t_file){
+  streams.emplace_back();
+  names.push_back(t_file);
+}
+
+void OutfileSet::flush(){
+  for(unsigned int i = 0; i < streams.size(); i++){
+    if(streams.at(i).is_open() && streams.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + names.at(i));
+  }
+}
+
+std::string OutfileSet::close(){
   std::string failed;
-  for(unsigned int i = 0; i < t_streams.size(); i++){
-    if(t_streams.at(i).is_open()){
-      t_streams.at(i).flush();
-      t_streams.at(i).close();
+  for(unsigned int i = 0; i < streams.size(); i++){
+    if(streams.at(i).is_open()){
+      streams.at(i).flush();
+      streams.at(i).close();
     }
-    if(t_streams.at(i).fail() && failed.empty() && i < t_names.size()){
-      failed = t_names.at(i);
+    if(streams.at(i).fail() && failed.empty()){
+      failed = names.at(i);
     }
   }
-  t_streams.clear();
-  t_names.clear();
+  streams.clear();
+  names.clear();
   return failed;
 }
 
