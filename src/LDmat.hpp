@@ -35,16 +35,16 @@ void LDmatRegionInCPP(
                            std::string regionName);
 
 
-void writeOutfile_single_LDmat(
-                        std::vector<std::string> & chrVec,
-                        std::vector<std::string> & posVec,
-                        std::vector<std::string> & refVec,
-                        std::vector<std::string> & altVec,
-                        std::vector<std::string> & infoVec,
-                        std::vector<double> & altCountsVec,
-                        std::vector<double> & missingRateVec,
-                        std::vector<uint32_t> & N_Vec,
-                        std::string regionName);
+void write_outfile_single_ld_mat(
+                        std::vector<std::string> & t_chr_vec,
+                        std::vector<std::string> & t_pos_vec,
+                        std::vector<std::string> & t_ref_vec,
+                        std::vector<std::string> & t_alt_vec,
+                        std::vector<std::string> & t_info_vec,
+                        std::vector<double> & t_alt_counts_vec,
+                        std::vector<double> & t_missing_rate_vec,
+                        std::vector<uint32_t> & t_n_vec,
+                        std::string t_region_name);
 
 
 bool openOutfile_single_LDmat(bool isappend);
