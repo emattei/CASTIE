@@ -706,6 +706,15 @@ arma::fvec getprodImatImattbVec(arma::fvec & bVec);
 static std::unique_ptr<plink::PlinkClass> g_plink_obj;
 static std::unique_ptr<bgen::BgenClass> g_bgen_obj;
 static std::unique_ptr<vcf::VcfClass> g_vcf_obj;
+
+// The only place that reads the format string R passes; the reader functions switch on the result.
+enum class GenoFormat { plink, bgen, vcf };
+static GenoFormat geno_format(const std::string & t_geno_type){
+  if(t_geno_type == "plink") return GenoFormat::plink;
+  if(t_geno_type == "bgen") return GenoFormat::bgen;
+  if(t_geno_type == "vcf") return GenoFormat::vcf;
+  throw std::invalid_argument("Unknown genotype format '" + t_geno_type + "'");
+}
 static saige::SAIGEClass* g_saige_obj = NULL;
 static null_geno::NullGenoClass* g_null_geno_obj = NULL;
 //single, SAIGE
@@ -1899,7 +1908,8 @@ bool unified_get_one_marker(std::string & t_geno_type,   // "PLINK", "BGEN", "Vc
 {
   //arma::vec GVec(ptr_gSAIGEobj->m_n);
   bool is_bool_read = true;
-  if(t_geno_type == "plink"){
+  switch(geno_format(t_geno_type)){
+  case GenoFormat::plink: {
    bool is_true_genotype = true;
    //t_gIndex_prev is after reading the last marker
 
@@ -1909,20 +1919,20 @@ bool unified_get_one_marker(std::string & t_geno_type,   // "PLINK", "BGEN", "Vc
                                        is_true_genotype, t_g_vec);   // t_isTrueGenotype, only used for PLINK format.
    //arma::vec timeoutput2 = getTime();
      //   printTime(timeoutput1, timeoutput2, "Unified_getOneMarker a");
+   break;
   }
-  
-  if(t_geno_type == "bgen"){
+  case GenoFormat::bgen:
     //bool isBoolRead = true;
     g_bgen_obj->get_one_marker(t_g_index_prev, t_g_index, t_ref, t_alt, t_marker, t_pd, t_chr, t_alt_freq, t_alt_counts, t_missing_rate, t_impute_info, 
                                       t_is_output_index_for_missing, t_index_for_missing, t_is_only_output_non_zero, t_index_for_non_zero,
                                       is_bool_read, t_g_vec, t_is_imputation);
-  }
-
-  if(t_geno_type == "vcf"){
+    break;
+  case GenoFormat::vcf:
     g_vcf_obj->get_one_marker(t_ref, t_alt, t_marker, t_pd, t_chr, t_alt_freq, t_alt_counts, t_missing_rate, t_impute_info,
                                       t_is_output_index_for_missing, t_index_for_missing, t_is_only_output_non_zero, t_index_for_non_zero, is_bool_read, t_g_vec, t_is_imputation);
     g_vcf_obj->move_forward_iterator(1);
-  }	  
+    break;
+  }
   
   return is_bool_read;
 }
@@ -1930,34 +1940,22 @@ bool unified_get_one_marker(std::string & t_geno_type,   // "PLINK", "BGEN", "Vc
 
 // [[Rcpp::export]]
 uint32_t Unified_getSampleSizeinGeno(std::string & t_genoType){
-    uint32_t n0;
-    if(t_genoType == "plink"){
-	n0 = g_plink_obj->get_n0();
+    switch(geno_format(t_genoType)){
+    case GenoFormat::plink: return g_plink_obj->get_n0();
+    case GenoFormat::bgen: return g_bgen_obj->get_n0();
+    case GenoFormat::vcf: return g_vcf_obj->get_n0();
     }
-    if(t_genoType == "bgen"){
-	n0 = g_bgen_obj->get_n0();
-    }	    
-
-    if(t_genoType == "vcf"){
-       n0 = g_vcf_obj->get_n0();
-    }
-    return(n0);
+    return 0;  // unreachable: geno_format throws on any other string
 }	
 
 // [[Rcpp::export]]
 uint32_t Unified_getSampleSizeinAnalysis(std::string & t_genoType){
-    uint32_t n;
-    if(t_genoType == "plink"){
-        n = g_plink_obj->get_n();
+    switch(geno_format(t_genoType)){
+    case GenoFormat::plink: return g_plink_obj->get_n();
+    case GenoFormat::bgen: return g_bgen_obj->get_n();
+    case GenoFormat::vcf: return g_vcf_obj->get_n();
     }
-    if(t_genoType == "bgen"){
-        n = g_bgen_obj->get_n();
-    }
-
-    if(t_genoType == "vcf"){
-       n = g_vcf_obj->get_n();
-    }
-    return(n);
+    return 0;  // unreachable: geno_format throws on any other string
 }
 
 
@@ -4361,13 +4359,11 @@ arma::vec fast_logistf_fit(arma::mat & x,
 // [[Rcpp::export]]
 void closeGenoFile(std::string & t_genoType)
 {
-  if(t_genoType == "bgen"){
-    g_bgen_obj.reset();
-  }else if(t_genoType == "vcf"){
-    g_vcf_obj.reset();
-  }else if(t_genoType == "plink"){
-    g_plink_obj.reset();
-  }	  
+  switch(geno_format(t_genoType)){
+  case GenoFormat::bgen: g_bgen_obj.reset(); break;
+  case GenoFormat::vcf: g_vcf_obj.reset(); break;
+  case GenoFormat::plink: g_plink_obj.reset(); break;
+  }
 }
 
 // [[Rcpp::export]]
