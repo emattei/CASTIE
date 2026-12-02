@@ -64,29 +64,10 @@ void NullGenoClass::setSparseKinLookUpArr(float mafVal, float invsdVal){
 
 }
 
-void NullGenoClass::setBit(unsigned char & ch, int ii, int aVal, int bVal){
-
-                if (bVal == 1 && aVal == 1){
-                        ch ^= char(1 << ((ii*2) + 1)); //set a to be 1
-
-                }else if(bVal == 0){
-                        ch ^= char(1 << (ii*2)); //change b to 0
-
-                        if(aVal == 1){
-                                ch ^= char(1 << ((ii*2) + 1)); //change a to 1
-                        }
-                }
-}
-
-
 void NullGenoClass::setGenotype(unsigned char* c, const int pos, const int geno) {
                 (*c) |= (geno << (pos << 1));
 }
 
-
-void NullGenoClass::getGenotype(unsigned char* c, const int pos, int& geno) {
-                geno = ((*c) >> (pos << 1)) & 0x3;  // 0b11 = 0x3
-}
 
 void NullGenoClass::Init_OneSNP_Geno(){
                 m_size_of_esi = (Nnomissing+3)/4;
@@ -891,19 +872,6 @@ void NullGenoClass::setGenoObj(std::string bedfile, std::string bimfile, std::st
 
 
 
-void NullGenoClass::printFromgenoVec(unsigned char genoBinary0){
-                unsigned char genoBinary = genoBinary0;
-                for(int j=0; j<4; j++){
-                        int b = genoBinary & 1 ;
-                        genoBinary = genoBinary >> 1;
-                        int a = genoBinary & 1 ;
-                        genoBinary = genoBinary >> 1;
-                        cout << 2-(a+b) << " " << endl;
-                }
-                cout << endl;
-}
-
-
 int NullGenoClass::getM() const{
                 return(M);
 }
@@ -925,24 +893,8 @@ int NullGenoClass::getEndIndex() const{
                 return(endIndex);
 }
 
-int NullGenoClass::getN() const{
-                return(N);
-}
-
 int NullGenoClass::getNnomissing() const{
                 return(Nnomissing);
-}
-
-float NullGenoClass::getAC(int m){
-                return(alleleFreqVec[m]*2*Nnomissing);
-}
-
-float NullGenoClass::getMAC(int m){
-                if(alleleFreqVec[m] > 0.5){
-                        return((1-alleleFreqVec[m])*2*Nnomissing);
-                }else{
-                        return(alleleFreqVec[m]*2*Nnomissing);
-                }
 }
 
 int NullGenoClass::getMsub_MAFge_minMAFtoConstructGRM_in() const{
@@ -951,60 +903,6 @@ int NullGenoClass::getMsub_MAFge_minMAFtoConstructGRM_in() const{
 
 int NullGenoClass::getMsub_MAFge_minMAFtoConstructGRM_singleChr_in() const{
                 return(Msub_MAFge_minMAFtoConstructGRM_singleChr);
-}
-
-void NullGenoClass::Get_Samples_StdGeno(arma::ivec SampleIdsVec){
-                int indexOfVectorPointer;
-                int SNPIdxinVec;
-
-                int numSamples = SampleIdsVec.n_elem;
-                //stdGenoVec.zeros(Nnomissing*numSamples);
-                stdGenoforSamples.clear();
-                stdGenoforSamples.resize(M*numSamples);
-
-                arma::ivec sampleGenoIdxVec;
-                sampleGenoIdxVec.zeros(numSamples);
-                arma::ivec sampleGenoIdxSubVec;
-                sampleGenoIdxSubVec.zeros(numSamples);
-
-                for(int j=0; j < numSamples; j++){
-                        sampleGenoIdxVec[j] = SampleIdsVec[j] / 4;
-                        sampleGenoIdxSubVec[j] = SampleIdsVec[j] % 4;
-                }
-
-
-                int startidx;
-                unsigned char geno1;
-
-                for(int i=0; i < M; i++){
-                        indexOfVectorPointer = i/numMarkersofEachArray;
-                        SNPIdxinVec = i % numMarkersofEachArray;
-                        startidx = m_size_of_esi * SNPIdxinVec;
-
-                        float freq = alleleFreqVec[i];
-                        float invStd = invstdvVec[i];
-
-                        for(int j=0; j < numSamples; j++){
-                                int k = startidx + sampleGenoIdxVec[j];
-                                geno1 = genoVecofPointers[indexOfVectorPointer]->at(k);
-                                for(int q=0; q<4; q++){
-                                        if(q == sampleGenoIdxSubVec[j]){
-                                                int b = geno1 & 1 ;
-                                                geno1 = geno1 >> 1;
-                                                int a = geno1 & 1 ;
-                                                stdGenoforSamples[i*(numSamples)+j] = ((2-(a+b)) - 2*freq)* invStd;
-                                //(*out)[ind] = ((2-(a+b)) - 2*freq)* invStd;;
-                                //ind++;
-                                                geno1 = geno1 >> 1;
-                                        }else{
-                                                geno1 = geno1 >> 1;
-                                                geno1 = geno1 >> 1;
-                                        }
-                                }
-                        }
-                }
-
-        //return(stdGenoVec);
 }
 
 void NullGenoClass::setstartendIndexVec(arma::ivec & t_startIndexVec, arma::ivec & t_endIndexVec){

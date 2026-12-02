@@ -8,7 +8,6 @@
 #include <RcppArmadillo.h>
 //[[Rcpp::depends(RcppParallel)]]
 #include <RcppParallel.h>
-#include <RcppParallel.h>
 #include <tbb/concurrent_vector.h>
 #include <omp.h>
 #include <string>
@@ -40,6 +39,11 @@ private:
 	arma::sp_fmat g_T_longl_mat;
 	arma::uvec g_I_longl_vec;
 	arma::fvec g_T_longl_vec;
+
+	void setStdGenoLookUpArr(float mafVal, float invsdVal, arma::fvec & stdGenoLookUpArr);
+	void setGenotype(unsigned char* c, const int pos, const int geno);
+	void Init_OneSNP_Geno();
+	void Get_OneSNP_Geno_atBeginning(size_t SNPIdx, vector<int> & indexNA, vector<unsigned char> & genoVecOneMarkerOld, float & altFreq, float & missingRate, int & mac,  int & alleleCount, bool & passQC, size_t SNPIdx_new, bool & passVarRatio , size_t SNPIdx_vr);
 
 public:
 	//to chunk the geno vector to avoid large continuous memory usage
@@ -133,25 +137,19 @@ public:
 	//NullGenoClass(std::string bedfile, std::string bimfile, std::string famfile, std::vector<int> & subSampleInGeno, std::vector<bool> & indicatorGenoSamplesWithPheno, float memoryChunk, bool  isDiagofKinSetAsOne);
 	NullGenoClass();
 
-	void setStdGenoLookUpArr(float mafVal, float invsdVal, arma::fvec & stdGenoLookUpArr);
 
 
         void setSparseKinLookUpArr(float mafVal, float invsdVal);
-	void setBit(unsigned char & ch, int ii, int aVal, int bVal);
-	void setGenotype(unsigned char* c, const int pos, const int geno);
-	void getGenotype(unsigned char* c, const int pos, int& geno);
 
 	void setstartendIndexVec(arma::ivec & t_startIndexVec, arma::ivec & t_endIndexVec);
 
 
 
-	void Init_OneSNP_Geno();
 
 	arma::ivec * Get_OneSNP_Geno(size_t SNPIdx);
 
 	arma::ivec * Get_OneSNP_Geno_forVarRatio(size_t SNPIdx);
 
-	void Get_OneSNP_Geno_atBeginning(size_t SNPIdx, vector<int> & indexNA, vector<unsigned char> & genoVecOneMarkerOld, float & altFreq, float & missingRate, int & mac,  int & alleleCount, bool & passQC, size_t SNPIdx_new, bool & passVarRatio , size_t SNPIdx_vr);
 
 	int Get_OneSNP_StdGeno(size_t SNPIdx, arma::fvec * out );
 
@@ -161,7 +159,6 @@ public:
 
 	void setGenoObj(std::string bedfile, std::string bimfile, std::string famfile, std::vector<int> & subSampleInGeno, std::vector<bool> & indicatorGenoSamplesWithPheno, float memoryChunk, bool  isDiagofKinSetAsOne);
 
-	void printFromgenoVec(unsigned char genoBinary0);
 
 	int getM() const;
 	int getnumberofMarkerswithMAFge_minMAFtoConstructGRM() const;
@@ -169,13 +166,9 @@ public:
 	int getMsub() const;
 	int getStartIndex() const;
 	int getEndIndex() const;
-        int getN() const;
         int getNnomissing() const;
-        float getAC(int m);
-	float getMAC(int m);
 	int getMsub_MAFge_minMAFtoConstructGRM_in() const;
 	int getMsub_MAFge_minMAFtoConstructGRM_singleChr_in() const;
-	void Get_Samples_StdGeno(arma::ivec SampleIdsVec);
  
 	
 };
