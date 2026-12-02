@@ -12,14 +12,14 @@
 //
 // On failure, returns 0.0, 0.0
 
-void process_mem_usage(double& vm_usage, double& resident_set)
+void process_mem_usage(double& t_vm_usage, double& t_resident_set)
 {
    using std::ios_base;
    using std::ifstream;
    using std::string;
 
-   vm_usage     = 0.0;
-   resident_set = 0.0;
+   t_vm_usage     = 0.0;
+   t_resident_set = 0.0;
 
    // 'file' stat seems to give the most reliable results
    //
@@ -30,7 +30,7 @@ void process_mem_usage(double& vm_usage, double& resident_set)
    string pid, comm, state, ppid, pgrp, session, tty_nr;
    string tpgid, flags, minflt, cminflt, majflt, cmajflt;
    string utime, stime, cutime, cstime, priority, nice;
-   string O, itrealvalue, starttime;
+   string o, itrealvalue, starttime;
 
    // the two fields we want
    //
@@ -40,13 +40,13 @@ void process_mem_usage(double& vm_usage, double& resident_set)
    stat_stream >> pid >> comm >> state >> ppid >> pgrp >> session >> tty_nr
                >> tpgid >> flags >> minflt >> cminflt >> majflt >> cmajflt
                >> utime >> stime >> cutime >> cstime >> priority >> nice
-               >> O >> itrealvalue >> starttime >> vsize >> rss; // don't care about the rest
+               >> o >> itrealvalue >> starttime >> vsize >> rss; // don't care about the rest
 
    stat_stream.close();
 
    //long page_size_kb = sysconf(_SC_PAGE_SIZE) / 1024; // in case x86-64 is configured to use 2MB pages
    long page_size_kb = sysconf(_SC_PAGE_SIZE); // in case x86-64 is configured to use 2MB pages
    //vm_usage     = vsize / 1024.0;
-   vm_usage     = vsize;
-   resident_set = rss * page_size_kb;
+   t_vm_usage     = vsize;
+   t_resident_set = rss * page_size_kb;
 }

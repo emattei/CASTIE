@@ -1,6 +1,6 @@
 
 #ifndef NullGENO_HPP
-#define NullGENO_HPP
+#define NULL_GENO_HPP
 
 
 #define ARMA_USE_SUPERLU 1
@@ -24,7 +24,7 @@ using namespace Rcpp;
 using namespace std;
 using namespace RcppParallel;
 
-namespace NullGENO {
+namespace null_geno {
 
 class NullGenoClass{
 private:
@@ -35,100 +35,100 @@ private:
         const static unsigned char HOM_ALT = 0x3;  // 0b11 ;
         const static unsigned char MISSING = 0x1;  // 0b01 ;
 
-	arma::sp_fmat g_I_longl_mat;
-	arma::sp_fmat g_T_longl_mat;
-	arma::uvec g_I_longl_vec;
-	arma::fvec g_T_longl_vec;
+	arma::sp_fmat m_i_longl_mat;
+	arma::sp_fmat m_t_longl_mat;
+	arma::uvec m_i_longl_vec;
+	arma::fvec m_t_longl_vec;
 
-	void setStdGenoLookUpArr(float mafVal, float invsdVal, arma::fvec & stdGenoLookUpArr);
-	void setGenotype(unsigned char* c, const int pos, const int geno);
-	void Init_OneSNP_Geno();
-	void Get_OneSNP_Geno_atBeginning(size_t SNPIdx, vector<int> & indexNA, vector<unsigned char> & genoVecOneMarkerOld, float & altFreq, float & missingRate, int & mac,  int & alleleCount, bool & passQC, size_t SNPIdx_new, bool & passVarRatio , size_t SNPIdx_vr);
+	void set_std_geno_look_up_arr(float t_maf_val, float t_invsd_val, arma::fvec & t_std_geno_look_up_arr);
+	void set_genotype(unsigned char* t_c, const int t_pos, const int t_geno);
+	void init_one_snp_geno();
+	void get_one_snp_geno_at_beginning(size_t t_snp_idx, vector<int> & t_index_na, vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr);
 
 public:
 	//to chunk the geno vector to avoid large continuous memory usage
-        int numMarkersofEachArray;
-        int numofGenoArray;
-        int numMarkersofLastArray;
-        std::vector< std::unique_ptr< std::vector<unsigned char> > > genoVecofPointers;
+        int m_num_markers_of_each_array;
+        int m_num_of_geno_array;
+        int m_num_markers_of_last_array;
+        std::vector< std::unique_ptr< std::vector<unsigned char> > > m_geno_vec_of_pointers;
         ///////////
-        std::vector< std::unique_ptr< std::vector<unsigned char> > > genoVecofPointers_forVarRatio;
+        std::vector< std::unique_ptr< std::vector<unsigned char> > > m_geno_vec_of_pointers_for_var_ratio;
         //arma::fvec g_cateVarRatioMinMACVecExclude;
         //arma::fvec g_cateVarRatioMaxMACVecInclude;
-        float g_minMACVarRatio;
-        float g_maxMACVarRatio;
-        bool isVarRatio = false;
-        int numberofMarkers_varRatio = 0;
-        int numberofMarkers_varRatio_common = 0;
-        arma::ivec g_randMarkerIndforVR;
-        std::vector<float>      invstdvVec0_forVarRatio;
-        arma::fvec      invstdvVec_forVarRatio;
-         std::vector<float>      alleleFreqVec0_forVarRatio;
-        arma::fvec      alleleFreqVec_forVarRatio;
-        std::vector<int>      MACVec0_forVarRatio;
-        std::vector<int>      markerIndexVec0_forVarRatio;
-        arma::ivec MACVec_forVarRatio;
-        arma::ivec markerIndexVec_forVarRatio;
+        float m_min_mac_var_ratio;
+        float m_max_mac_var_ratio;
+        bool m_is_var_ratio = false;
+        int m_number_of_markers_var_ratio = 0;
+        int m_number_of_markers_var_ratio_common = 0;
+        arma::ivec m_rand_marker_ind_for_vr;
+        std::vector<float>      m_invstdv_vec0_for_var_ratio;
+        arma::fvec      m_invstdv_vec_for_var_ratio;
+         std::vector<float>      m_allele_freq_vec0_for_var_ratio;
+        arma::fvec      m_allele_freq_vec_for_var_ratio;
+        std::vector<int>      m_mac_vec0_for_var_ratio;
+        std::vector<int>      m_marker_index_vec0_for_var_ratio;
+        arma::ivec m_mac_vec_for_var_ratio;
+        arma::ivec m_marker_index_vec_for_var_ratio;
 	        //vector<unsigned char> genoVec;
-        size_t M;
-        size_t N;
-        size_t Nnomissing;
-        std::vector<float>      invstdvVec0;
-        arma::fvec      invstdvVec;
-        vector<int>     ptrsubSampleInGeno;
-        std::vector<bool> indicatorGenoSamplesWithPheno_in;
-        std::vector<float>      alleleFreqVec0;
-        arma::fvec      alleleFreqVec;
-        arma::ivec      m_OneSNP_Geno;
-        arma::fvec      m_OneSNP_StdGeno;
-        arma::fvec      m_DiagStd;
-        arma::fvec      m_DiagStd_LOCO;
-        arma::fmat      mtx_DiagStd_LOCO;
+        size_t m_m;
+        size_t m_n;
+        size_t m_nnomissing;
+        std::vector<float>      m_invstdv_vec0;
+        arma::fvec      m_invstdv_vec;
+        vector<int>     m_ptr_sub_sample_in_geno;
+        std::vector<bool> m_indicator_geno_samples_with_pheno_in;
+        std::vector<float>      m_allele_freq_vec0;
+        arma::fvec      m_allele_freq_vec;
+        arma::ivec      m_one_snp_geno;
+        arma::fvec      m_one_snp_std_geno;
+        arma::fvec      m_diag_std;
+        arma::fvec      m_diag_std_loco;
+        arma::fmat      m_mtx_diag_std_loco;
 
 
-        std::vector<int>        MACVec0; //for variance ratio based on different MAC categories
-        arma::ivec      MACVec;
-        arma::ivec      subMarkerIndex; //for sparse GRM
-        arma::fmat      stdGenoMultiMarkersMat;
-        std::vector<float> stdGenoforSamples; //for sparse GRM
-        std::vector<float>     kinValueVecFinal;
-        float relatednessCutoff;
-        float maxMissingRate;
-	        float minMAFtoConstructGRM;
+        std::vector<int>        m_mac_vec0; //for variance ratio based on different MAC categories
+        arma::ivec      m_mac_vec;
+        arma::ivec      m_sub_marker_index; //for sparse GRM
+        arma::fmat      m_std_geno_multi_markers_mat;
+        std::vector<float> m_std_geno_for_samples; //for sparse GRM
+        std::vector<float>     m_kin_value_vec_final;
+        float m_relatedness_cutoff;
+        float m_max_missing_rate;
+	        float m_min_maf_to_construct_grm;
 
 
-        tbb::concurrent_vector< std::pair<int, int> > indiceVec;
-        arma::ivec xout;
-        arma::ivec yout;
-        bool setKinDiagtoOne;
-        int numberofMarkerswithMAFge_minMAFtoConstructGRM = 0;
-        std::vector<bool> MarkerswithMAFge_minMAFtoConstructGRM_indVec;
+        tbb::concurrent_vector< std::pair<int, int> > m_indice_vec;
+        arma::ivec m_xout;
+        arma::ivec m_yout;
+        bool m_set_kin_diag_to_one;
+        int m_number_of_markers_with_maf_ge_min_maf_to_construct_grm = 0;
+        std::vector<bool> m_markers_with_maf_ge_min_maf_to_construct_grm_ind_vec;
 
 
-        size_t Msub;
-        int startIndex;
-	int endIndex;
-        int chromIndex;
+        size_t m_msub;
+        int m_start_index;
+	int m_end_index;
+        int m_chrom_index;
 
 
-        arma::ivec startIndexVec;
-        arma::ivec endIndexVec;
-        arma::ivec startIndexVec_forvr;
-        arma::ivec endIndexVec_forvr;
+        arma::ivec m_start_index_vec;
+        arma::ivec m_end_index_vec;
+        arma::ivec m_start_index_vec_for_vr;
+        arma::ivec m_end_index_vec_for_vr;
 
 
-        int Msub_MAFge_minMAFtoConstructGRM;
+        int m_msub_maf_ge_min_maf_to_construct_grm;
 
-        int Msub_MAFge_minMAFtoConstructGRM_singleChr;
-        arma::ivec Msub_MAFge_minMAFtoConstructGRM_byChr;
+        int m_msub_maf_ge_min_maf_to_construct_grm_single_chr;
+        arma::ivec m_msub_maf_ge_min_maf_to_construct_grm_by_chr;
 
         unsigned char m_genotype_buffer[4];
-        int geno_idx;
+        int m_geno_idx;
         int m_size_of_esi;
         unsigned char m_bits_val[8];
 
 	//look-up table in a 2D array for sparseKin
-        float sKinLookUpArr[3][3] = {{0}};
+        float m_s_kin_look_up_arr[3][3] = {{0}};
 
 	//look-up table for std geno
         //float stdGenoLookUpArr[3] = {0};
@@ -139,36 +139,36 @@ public:
 
 
 
-        void setSparseKinLookUpArr(float mafVal, float invsdVal);
+        void set_sparse_kin_look_up_arr(float t_maf_val, float t_invsd_val);
 
-	void setstartendIndexVec(arma::ivec & t_startIndexVec, arma::ivec & t_endIndexVec);
-
-
+	void set_start_end_index_vec(arma::ivec & t_start_index_vec, arma::ivec & t_end_index_vec);
 
 
-	arma::ivec * Get_OneSNP_Geno(size_t SNPIdx);
-
-	arma::ivec * Get_OneSNP_Geno_forVarRatio(size_t SNPIdx);
 
 
-	int Get_OneSNP_StdGeno(size_t SNPIdx, arma::fvec * out );
+	arma::ivec * get_one_snp_geno(size_t t_snp_idx);
 
-	arma::fvec * Get_Diagof_StdGeno();
-
-	arma::fvec * Get_Diagof_StdGeno_LOCO();
-
-	void setGenoObj(std::string bedfile, std::string bimfile, std::string famfile, std::vector<int> & subSampleInGeno, std::vector<bool> & indicatorGenoSamplesWithPheno, float memoryChunk, bool  isDiagofKinSetAsOne);
+	arma::ivec * get_one_snp_geno_for_var_ratio(size_t t_snp_idx);
 
 
-	int getM() const;
-	int getnumberofMarkerswithMAFge_minMAFtoConstructGRM() const;
+	int get_one_snp_std_geno(size_t t_snp_idx, arma::fvec * t_out );
 
-	int getMsub() const;
-	int getStartIndex() const;
-	int getEndIndex() const;
-        int getNnomissing() const;
-	int getMsub_MAFge_minMAFtoConstructGRM_in() const;
-	int getMsub_MAFge_minMAFtoConstructGRM_singleChr_in() const;
+	arma::fvec * get_diag_of_std_geno();
+
+	arma::fvec * get_diag_of_std_geno_loco();
+
+	void set_geno_obj(std::string t_bedfile, std::string t_bimfile, std::string t_famfile, std::vector<int> & t_sub_sample_in_geno, std::vector<bool> & t_indicator_geno_samples_with_pheno, float t_memory_chunk, bool  t_is_diag_of_kin_set_as_one);
+
+
+	int get_m() const;
+	int get_number_of_markers_with_maf_ge_min_maf_to_construct_grm() const;
+
+	int get_msub() const;
+	int get_start_index() const;
+	int get_end_index() const;
+        int get_nnomissing() const;
+	int get_msub_maf_ge_min_maf_to_construct_grm_in() const;
+	int get_msub_maf_ge_min_maf_to_construct_grm_single_chr_in() const;
  
 	
 };

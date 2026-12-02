@@ -7,6 +7,6 @@
 #include <fstream>
 #include <string>
 
-void process_mem_usage(double& vm_usage, double& resident_set);
+void process_mem_usage(double& t_vm_usage, double& t_resident_set);
 
 #endif
