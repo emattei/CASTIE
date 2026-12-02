@@ -18,15 +18,11 @@
 
 #include "LDmat.hpp"
 #include "Main.hpp"
-#include "SAIGE_test.hpp"
 #include "UTIL.hpp"
 #include "genotype_index.hpp"
-#include "CCT.hpp"
 
 #include <Rcpp.h>
-#include "getMem.hpp"
 
-#include <boost/math/distributions/beta.hpp>
 
 std::ofstream OutFile_single_LDmat;
 std::string g_outputFilePrefixSingle_LDmat;
