@@ -10048,10 +10048,8 @@ int nrun, int maxiterPCG, float tolPCG, float traceCVcutoff, bool LOCO){
                 }
         }else{
                //Ibvec = g_I_longl_mat.t() * PY1;
-                //Ibvec = g_I_longl_mat_t * PY1;
-                std::cout << "Ibvec.n_elem " << ibvec.n_elem << std::endl;
-
                 if(g_is_grm){
+                        ibvec = g_i_longl_mat_t * py1;
                         grm_i_bvec = getCrossprodMatAndKin(ibvec, LOCO);
                 }
 
