@@ -336,9 +336,12 @@ SAIGE.Region <- function(mu,
             region$genoIndex_prev <- rep("0", length(SNP))
           } else {
             warning("No markers in region ", regionName, " are found in the VCF file")
-            next
+            region$SNP <- NULL # tested as an empty region, so the chunk output below still runs
           }
         }
+      }
+
+      if (!is.null(region$SNP) & length(annolistsub) > 0) {
 
 
         # if(is_equal_weight_in_groupTest){
