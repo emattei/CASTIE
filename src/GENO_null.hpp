@@ -83,7 +83,6 @@ private:
         arma::ivec      m_mac_vec;
         arma::ivec      m_sub_marker_index; //for sparse GRM
         arma::fmat      m_std_geno_multi_markers_mat;
-        std::vector<float> m_std_geno_for_samples; //for sparse GRM
         std::vector<float>     m_kin_value_vec_final;
         float m_relatedness_cutoff;
         float m_max_missing_rate;
