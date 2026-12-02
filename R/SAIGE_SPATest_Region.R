@@ -336,9 +336,12 @@ SAIGE.Region <- function(mu,
             region$genoIndex_prev <- rep("0", length(SNP))
           } else {
             warning("No markers in region ", regionName, " are found in the VCF file")
-            next
+            region$SNP <- NULL # tested as an empty region, so the chunk output below still runs
           }
         }
+      }
+
+      if (!is.null(region$SNP) & length(annolistsub) > 0) {
 
 
         # if(is_equal_weight_in_groupTest){
@@ -1201,8 +1204,6 @@ SAIGE.Region <- function(mu,
             # Start = (i==1)
 
             # i = i + 1
-            AnalysisType <- "Region"
-            nEachChunk <- 1
 
             if (regionTestType != "BURDEN") {
               pval.Region.all <- rbind(pval.Region.all, pval.Region)
@@ -1234,6 +1235,8 @@ SAIGE.Region <- function(mu,
       if (mth == numberRegionsInChunk) {
         indexChunk <- i
         Start <- isFreshRun && cth_chunk_to_output == 1
+        AnalysisType <- "Region" # set here: a chunk of only empty regions tests none
+        nEachChunk <- 1
         message1 <- "This is the output index file for SAIGE package to record the end point in case users want to restart the analysis. Please do not modify this file."
         message2 <- paste("This is a", AnalysisType, "level analysis.")
         message3 <- paste("nEachChunk =", nEachChunk)
@@ -1256,7 +1259,7 @@ SAIGE.Region <- function(mu,
             OutputFile_tt <- paste0(OutputFile, "_", phenotype_name_vec[tt])
           }
           if (regionTestType != "BURDEN") {
-            if (Start) {
+            if (Start || !isTRUE(file.size(OutputFile_tt) > 0)) { # earlier chunks may have had no rows
               if (!is.null(pval.Region.all)) {
                 fwrite(pval.Region.all, OutputFile_tt, quote = F, sep = "\t", append = F, col.names = T, row.names = F, na = "NA")
               }
@@ -1268,7 +1271,7 @@ SAIGE.Region <- function(mu,
             }
           }
           if (is_output_markerList_in_groupTest) {
-            if (Start) {
+            if (Start || !isTRUE(file.size(paste0(OutputFile, ".markerList.txt")) > 0)) {
               if (!is.null(Output_MarkerList.all)) {
                 fwrite(Output_MarkerList.all, paste0(OutputFile, ".markerList.txt"), quote = F, sep = "\t", append = F, col.names = T, row.names = F, na = "NA")
               }
@@ -1584,7 +1587,7 @@ SAIGE.getRegionList_new <- function(marker_group_line,
             orderposind <- order(as.numeric(tstrsplit(SNP, ":")[[2]]))
             SNP <- SNP[orderposind]
             annoIndicatorMat <- annoIndicatorMat[orderposind, , drop = F]
-            if (nrow(WEIGHT) == length(orderposind)) {
+            if (nline_per_gene >= 3) { # WEIGHT is c(0) without weights
               WEIGHT <- WEIGHT[orderposind, , drop = F]
             }
           }
