@@ -1,0 +1,8 @@
+# Scripts only: inputs, refs, builds and outputs belong to the working copy (see README.md)
+*
+!*/
+!*.sh
+!*.py
+!*.md
+!.gitignore
+!defects/fixtures/20/genes4.txt
