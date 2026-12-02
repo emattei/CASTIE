@@ -21,22 +21,22 @@
 #include <Rcpp.h>
 
 
-std::ofstream OutFile_single_LDmat;
-std::string g_outputFilePrefixSingle_LDmat;
+std::ofstream g_out_file_single_ld_mat;
+std::string g_output_file_prefix_single_ld_mat;
 
 // global variables for analysis
-std::string g_impute_method_LDmat;      // "mean", "minor", or "drop", //drop is not allowed
-double g_dosage_zerod_MAC_cutoff_LDmat;
-double g_dosage_zerod_cutoff_LDmat;
+std::string g_impute_method_ld_mat;      // "mean", "minor", or "drop", //drop is not allowed
+double g_dosage_zerod_mac_cutoff_ld_mat;
+double g_dosage_zerod_cutoff_ld_mat;
 
-double g_missingRate_cutoff_LDmat;
-double g_maxMAFLimit_LDmat;
+double g_missing_rate_cutoff_ld_mat;
+double g_max_maf_limit_ld_mat;
 //unsigned int g_omp_num_threads;
-double g_marker_minMAF_cutoff_LDmat;
-double g_marker_minMAC_cutoff_LDmat;
-double g_marker_minINFO_cutoff_LDmat;
+double g_marker_min_maf_cutoff_ld_mat;
+double g_marker_min_mac_cutoff_ld_mat;
+double g_marker_min_info_cutoff_ld_mat;
 
-unsigned int g_region_maxMarkers_cutoff_LDmat;   // maximal number of markers in one chunk, only used for region-based analysis to reduce memory usage
+unsigned int g_region_max_markers_cutoff_ld_mat;   // maximal number of markers in one chunk, only used for region-based analysis to reduce memory usage
 
 
 // [[Rcpp::export]]
@@ -54,19 +54,19 @@ void setGlobalVarsInCPP_LDmat(std::string t_impute_method,
 			       
 			       std::string t_outputFile)
 {
-  g_impute_method_LDmat = t_impute_method;
-  g_dosage_zerod_cutoff_LDmat = t_dosage_zerod_cutoff;
-  g_dosage_zerod_MAC_cutoff_LDmat = t_dosage_zerod_MAC_cutoff;
+  g_impute_method_ld_mat = t_impute_method;
+  g_dosage_zerod_cutoff_ld_mat = t_dosage_zerod_cutoff;
+  g_dosage_zerod_mac_cutoff_ld_mat = t_dosage_zerod_MAC_cutoff;
 
-  g_missingRate_cutoff_LDmat = t_missing_cutoff;
-  g_maxMAFLimit_LDmat = t_maxMAFLimit;
+  g_missing_rate_cutoff_ld_mat = t_missing_cutoff;
+  g_max_maf_limit_ld_mat = t_maxMAFLimit;
 
-  g_marker_minMAF_cutoff_LDmat = t_min_maf_marker;
-  g_marker_minMAC_cutoff_LDmat = t_min_mac_marker;
-  g_marker_minINFO_cutoff_LDmat = t_min_info_marker;
-  g_region_maxMarkers_cutoff_LDmat = t_max_markers_region;
+  g_marker_min_maf_cutoff_ld_mat = t_min_maf_marker;
+  g_marker_min_mac_cutoff_ld_mat = t_min_mac_marker;
+  g_marker_min_info_cutoff_ld_mat = t_min_info_marker;
+  g_region_max_markers_cutoff_ld_mat = t_max_markers_region;
 
-  g_outputFilePrefixSingle_LDmat = t_outputFile + ".marker_info.txt";
+  g_output_file_prefix_single_ld_mat = t_outputFile + ".marker_info.txt";
 
 }
 
@@ -87,132 +87,132 @@ void LDmatRegionInCPP(
   //arma::vec timeoutput1 = getTime();
   unsigned int q0 = t_genoIndex.size();                 // number of markers (before QC) in one region
   unsigned int q = q0;
-  std::vector<std::string> markerVec(q);
-  std::vector<std::string> chrVec(q);  // marker IDs
-  std::vector<std::string> posVec(q);  // marker IDs
-  std::vector<std::string> refVec(q);  // marker IDs
-  std::vector<std::string> altVec(q);  // marker IDs
-  std::vector<double> altCountsVec(q, arma::datum::nan);    // allele counts of ALT allele.
-  std::vector<double> imputationInfoVec(q, arma::datum::nan);    // imputation info of ALT allele.
-  std::vector<double> missingRateVec(q, arma::datum::nan);
-  std::vector<double> altFreqVec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
-  std::vector<std::string> infoVec(q);    // marker information: CHR:POS:REF:ALT
-  std::vector<double> MACVec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
-  std::vector<double> MAFVec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
-  std::vector<uint32_t> N_Vec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
+  std::vector<std::string> marker_vec(q);
+  std::vector<std::string> chr_vec(q);  // marker IDs
+  std::vector<std::string> pos_vec(q);  // marker IDs
+  std::vector<std::string> ref_vec(q);  // marker IDs
+  std::vector<std::string> alt_vec(q);  // marker IDs
+  std::vector<double> alt_counts_vec(q, arma::datum::nan);    // allele counts of ALT allele.
+  std::vector<double> imputation_info_vec(q, arma::datum::nan);    // imputation info of ALT allele.
+  std::vector<double> missing_rate_vec(q, arma::datum::nan);
+  std::vector<double> alt_freq_vec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
+  std::vector<std::string> info_vec(q);    // marker information: CHR:POS:REF:ALT
+  std::vector<double> mac_vec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
+  std::vector<double> maf_vec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
+  std::vector<uint32_t> n_vec(q, arma::datum::nan);      // allele frequencies of ALT allele, this is not always < 0.5.
 
-  unsigned int m1 = g_region_maxMarkers_cutoff_LDmat;     // number of markers in all chunks expect for the last chunk
-  std::vector<unsigned int> mPassCVVec;
-  arma::vec GVec(t_n);
-  arma::vec GZeroVec(t_n);
-  std::vector<uint> indexZeroVec;
-  std::vector<uint> indexNonZeroVec;
+  unsigned int m1 = g_region_max_markers_cutoff_ld_mat;     // number of markers in all chunks expect for the last chunk
+  std::vector<unsigned int> m_pass_cv_vec;
+  arma::vec g_vec(t_n);
+  arma::vec g_zero_vec(t_n);
+  std::vector<uint> index_zero_vec;
+  std::vector<uint> index_non_zero_vec;
   unsigned int nchunks = 0; //number of chunks
   unsigned int ichunk = 0; //ith chunk
-  unsigned int i1InChunk = 0; //i1th marker in ith chunk
+  unsigned int i1_in_chunk = 0; //i1th marker in ith chunk
   unsigned int i1 = 0;    // index of Markers (non-URV)
   unsigned int jm;
-  std::vector<uint32_t> location_m_P1Mat;
-  std::vector<uint32_t> location_n_P1Mat;
-  std::vector<double> value_P1Mat;
+  std::vector<uint32_t> location_m_p1_mat;
+  std::vector<uint32_t> location_n_p1_mat;
+  std::vector<double> value_p1_mat;
 
   for(unsigned int i = 0; i < q0; i++)
   {
     // marker-level information
-    double altFreq, altCounts, missingRate, imputeInfo;
-    std::vector<uint32_t> indexForMissing;
+    double alt_freq, alt_counts, missing_rate, impute_info;
+    std::vector<uint32_t> index_for_missing;
     std::string chr, ref, alt, marker;
     uint32_t pd;
     bool flip = false;
-    bool isOutputIndexForMissing = true;
-    bool isOnlyOutputNonZero = false;
-    GVec.resize(t_n);
-    GVec.zeros();
-    uint64_t gIndex, gIndex_prev;
-    parse_genotype_indices(t_genoType, t_genoIndex_prev, t_genoIndex, i, gIndex_prev, gIndex);
+    bool is_output_index_for_missing = true;
+    bool is_only_output_non_zero = false;
+    g_vec.resize(t_n);
+    g_vec.zeros();
+    uint64_t g_index, g_index_prev;
+    parse_genotype_indices(t_genoType, t_genoIndex_prev, t_genoIndex, i, g_index_prev, g_index);
 
-    bool isReadMarker = Unified_getOneMarker(t_genoType, gIndex_prev, gIndex, ref, alt, marker, pd, chr, altFreq, altCounts, missingRate, imputeInfo,
-                                          isOutputIndexForMissing, // bool t_isOutputIndexForMissing,
-                                          indexForMissing,
-                                          isOnlyOutputNonZero, // bool t_isOnlyOutputNonZero,
-                                          indexNonZeroVec,
-                                          GVec,
+    bool is_read_marker = unified_get_one_marker(t_genoType, g_index_prev, g_index, ref, alt, marker, pd, chr, alt_freq, alt_counts, missing_rate, impute_info,
+                                          is_output_index_for_missing, // bool t_isOutputIndexForMissing,
+                                          index_for_missing,
+                                          is_only_output_non_zero, // bool t_isOnlyOutputNonZero,
+                                          index_non_zero_vec,
+                                          g_vec,
                                           t_isImputation);
 
 
 
-    if(!isReadMarker){
+    if(!is_read_marker){
       std::cout << "ERROR: Reading " <<  i << "th marker failed." << std::endl;
       break;
     }
     std::string pds = std::to_string(pd);
     std::string info = chr+":"+std::to_string(pd)+":"+ref+":"+alt;
 
-    double MAF = std::min(altFreq, 1 - altFreq);
+    double maf = std::min(alt_freq, 1 - alt_freq);
     double w0;
-    double MAC = MAF * 2 * t_n * (1 - missingRate);   // checked on 08-10-2021
-    flip = impute_geno_and_flip(GVec, altFreq, altCounts, indexForMissing, g_impute_method_LDmat, g_dosage_zerod_cutoff_LDmat, g_dosage_zerod_MAC_cutoff_LDmat, MAC, indexZeroVec, indexNonZeroVec);
-    arma::uvec indexZeroVec_arma, indexNonZeroVec_arma;
-    MAF = std::min(altFreq, 1 - altFreq);
-    MAC = std::min(altCounts, t_n *2 - altCounts);
-    chrVec.at(i) = chr;
-    posVec.at(i) = pds;
+    double mac = maf * 2 * t_n * (1 - missing_rate);   // checked on 08-10-2021
+    flip = impute_geno_and_flip(g_vec, alt_freq, alt_counts, index_for_missing, g_impute_method_ld_mat, g_dosage_zerod_cutoff_ld_mat, g_dosage_zerod_mac_cutoff_ld_mat, mac, index_zero_vec, index_non_zero_vec);
+    arma::uvec index_zero_vec_arma, index_non_zero_vec_arma;
+    maf = std::min(alt_freq, 1 - alt_freq);
+    mac = std::min(alt_counts, t_n *2 - alt_counts);
+    chr_vec.at(i) = chr;
+    pos_vec.at(i) = pds;
     if(flip){	
-	refVec.at(i) = alt;
-	altVec.at(i) = ref;
+	ref_vec.at(i) = alt;
+	alt_vec.at(i) = ref;
     }else{	    
-        refVec.at(i) = ref;
-        altVec.at(i) = alt;
+        ref_vec.at(i) = ref;
+        alt_vec.at(i) = alt;
     }
     
-    markerVec.at(i) = marker;             // marker IDs
-    altFreqVec.at(i) = altFreq;           // allele frequencies of ALT allele, this is not always < 0.5.
-    missingRateVec.at(i) = missingRate;
-    MAFVec.at(i) = MAF;
-    MACVec.at(i) = MAC;
-    N_Vec.at(i) = t_n;
-    imputationInfoVec.at(i) = imputeInfo;
-    infoVec.at(i) = info;                 // marker information: CHR:POS:REF:ALT
+    marker_vec.at(i) = marker;             // marker IDs
+    alt_freq_vec.at(i) = alt_freq;           // allele frequencies of ALT allele, this is not always < 0.5.
+    missing_rate_vec.at(i) = missing_rate;
+    maf_vec.at(i) = maf;
+    mac_vec.at(i) = mac;
+    n_vec.at(i) = t_n;
+    imputation_info_vec.at(i) = impute_info;
+    info_vec.at(i) = info;                 // marker information: CHR:POS:REF:ALT
 
-   if((missingRate > g_missingRate_cutoff_LDmat) || (MAF > g_maxMAFLimit_LDmat) || (MAF < g_marker_minMAF_cutoff_LDmat) || (MAC < g_marker_minMAC_cutoff_LDmat) || (imputeInfo < g_marker_minINFO_cutoff_LDmat)){
+   if((missing_rate > g_missing_rate_cutoff_ld_mat) || (maf > g_max_maf_limit_ld_mat) || (maf < g_marker_min_maf_cutoff_ld_mat) || (mac < g_marker_min_mac_cutoff_ld_mat) || (impute_info < g_marker_min_info_cutoff_ld_mat)){
 	       continue;
    }else{
-    altCountsVec.at(i) = altCounts;
-    indexNonZeroVec_arma = arma::conv_to<arma::uvec>::from(indexNonZeroVec);
-    location_m_P1Mat.insert(std::end(location_m_P1Mat), indexNonZeroVec.size(), i1InChunk);
-    location_n_P1Mat.insert(std::end(location_n_P1Mat), std::begin(indexNonZeroVec), std::end(indexNonZeroVec));
-    indexNonZeroVec.clear();
-    arma::vec GVecnonZero = GVec(indexNonZeroVec_arma);
-    typedef std::vector<double> stdvec;
-    stdvec GVecnonZero_stdvec = arma::conv_to< stdvec >::from(GVecnonZero);
-    value_P1Mat.insert(std::end(value_P1Mat), std::begin(GVecnonZero_stdvec), std::end(GVecnonZero_stdvec));   
-    GVecnonZero_stdvec.clear(); 
+    alt_counts_vec.at(i) = alt_counts;
+    index_non_zero_vec_arma = arma::conv_to<arma::uvec>::from(index_non_zero_vec);
+    location_m_p1_mat.insert(std::end(location_m_p1_mat), index_non_zero_vec.size(), i1_in_chunk);
+    location_n_p1_mat.insert(std::end(location_n_p1_mat), std::begin(index_non_zero_vec), std::end(index_non_zero_vec));
+    index_non_zero_vec.clear();
+    arma::vec g_vec_non_zero = g_vec(index_non_zero_vec_arma);
+    typedef std::vector<double> Stdvec;
+    Stdvec g_vec_non_zero_stdvec = arma::conv_to< Stdvec >::from(g_vec_non_zero);
+    value_p1_mat.insert(std::end(value_p1_mat), std::begin(g_vec_non_zero_stdvec), std::end(g_vec_non_zero_stdvec));   
+    g_vec_non_zero_stdvec.clear(); 
     i1 += 1;
-    i1InChunk += 1;
+    i1_in_chunk += 1;
    }//continue; else
 
 
-     if(i1InChunk == m1 ){
+     if(i1_in_chunk == m1 ){
         std::cout << "In chunks 0-" << ichunk << ", " <<  i1 << " markers are included." << std::endl;
-	int nonzeroSize = location_m_P1Mat.size();
-	arma::uvec location_m_P1Mat_arma =  arma::conv_to<arma::uvec>::from(location_m_P1Mat);
-	arma::uvec location_n_P1Mat_arma =  arma::conv_to<arma::uvec>::from(location_n_P1Mat);
+	int nonzero_size = location_m_p1_mat.size();
+	arma::uvec location_m_p1_mat_arma =  arma::conv_to<arma::uvec>::from(location_m_p1_mat);
+	arma::uvec location_n_p1_mat_arma =  arma::conv_to<arma::uvec>::from(location_n_p1_mat);
 
-	arma::umat location_P1Mat_arma (2, location_m_P1Mat_arma.n_elem);
-        location_P1Mat_arma.row(0) = location_m_P1Mat_arma.t();
-	location_P1Mat_arma.row(1) = location_n_P1Mat_arma.t();
-	arma::ivec value_P1Mat_arma =  arma::conv_to<arma::ivec>::from(value_P1Mat);
-	arma::sp_imat P1Mat(location_P1Mat_arma, value_P1Mat_arma, i1InChunk, t_n);
+	arma::umat location_p1_mat_arma (2, location_m_p1_mat_arma.n_elem);
+        location_p1_mat_arma.row(0) = location_m_p1_mat_arma.t();
+	location_p1_mat_arma.row(1) = location_n_p1_mat_arma.t();
+	arma::ivec value_p1_mat_arma =  arma::conv_to<arma::ivec>::from(value_p1_mat);
+	arma::sp_imat p1_mat(location_p1_mat_arma, value_p1_mat_arma, i1_in_chunk, t_n);
 
-	save_temp_matrix(P1Mat, t_outputFile + "_P1Mat_Chunk_" + std::to_string(ichunk) + ".bin", chunk_files);
-	value_P1Mat.clear();
-	location_m_P1Mat.clear();
-	location_n_P1Mat.clear();
+	save_temp_matrix(p1_mat, t_outputFile + "_P1Mat_Chunk_" + std::to_string(ichunk) + ".bin", chunk_files);
+	value_p1_mat.clear();
+	location_m_p1_mat.clear();
+	location_n_p1_mat.clear();
         //P2Mat.save(t_outputFile + "_P2Mat_Chunk_" + std::to_string(ichunk) + ".bin");
 
-        mPassCVVec.push_back(m1);
+        m_pass_cv_vec.push_back(m1);
         ichunk += 1;
-        i1InChunk = 0;
+        i1_in_chunk = 0;
         nchunks = nchunks + 1;
     }
     Rcpp::checkUserInterrupt();
@@ -220,43 +220,43 @@ void LDmatRegionInCPP(
 
 
   //the second last chunk
-  if(i1InChunk != 0){
+  if(i1_in_chunk != 0){
       std::cout << "In chunks 0-" << ichunk << ", " <<  i1 << " markers are included." << std::endl;
-	int nonzeroSize = location_m_P1Mat.size();
-        arma::uvec location_m_P1Mat_arma =  arma::conv_to<arma::uvec>::from(location_m_P1Mat);
-        arma::uvec location_n_P1Mat_arma =  arma::conv_to<arma::uvec>::from(location_n_P1Mat);
-        arma::umat location_P1Mat_arma (2, location_m_P1Mat_arma.n_elem);
-        location_P1Mat_arma.row(0) = location_m_P1Mat_arma.t();
-        location_P1Mat_arma.row(1) = location_n_P1Mat_arma.t();
+	int nonzero_size = location_m_p1_mat.size();
+        arma::uvec location_m_p1_mat_arma =  arma::conv_to<arma::uvec>::from(location_m_p1_mat);
+        arma::uvec location_n_p1_mat_arma =  arma::conv_to<arma::uvec>::from(location_n_p1_mat);
+        arma::umat location_p1_mat_arma (2, location_m_p1_mat_arma.n_elem);
+        location_p1_mat_arma.row(0) = location_m_p1_mat_arma.t();
+        location_p1_mat_arma.row(1) = location_n_p1_mat_arma.t();
        
-       	arma::ivec value_P1Mat_arma =  arma::conv_to<arma::ivec>::from(value_P1Mat);
-        arma::sp_imat P1Mat(location_P1Mat_arma, value_P1Mat_arma, i1InChunk, t_n);
-        save_temp_matrix(P1Mat, t_outputFile + "_P1Mat_Chunk_" + std::to_string(ichunk) + ".bin", chunk_files);
-        value_P1Mat.clear();
-        location_m_P1Mat.clear();
-        location_n_P1Mat.clear();
+       	arma::ivec value_p1_mat_arma =  arma::conv_to<arma::ivec>::from(value_p1_mat);
+        arma::sp_imat p1_mat(location_p1_mat_arma, value_p1_mat_arma, i1_in_chunk, t_n);
+        save_temp_matrix(p1_mat, t_outputFile + "_P1Mat_Chunk_" + std::to_string(ichunk) + ".bin", chunk_files);
+        value_p1_mat.clear();
+        location_m_p1_mat.clear();
+        location_n_p1_mat.clear();
 
     ichunk = ichunk + 1;
     //}
-    mPassCVVec.push_back(i1InChunk);
+    m_pass_cv_vec.push_back(i1_in_chunk);
     nchunks = nchunks + 1;
-    i1InChunk = 0;
+    i1_in_chunk = 0;
   }
 
 
-  int mPassCVVecsize = mPassCVVec.size();
-  nchunks = mPassCVVecsize;
+  int m_pass_cv_vecsize = m_pass_cv_vec.size();
+  nchunks = m_pass_cv_vecsize;
 
 
-  arma::imat VarMat;
+  arma::imat var_mat;
 //(i1, i1);
-  VarMat.resize(i1, i1);
+  var_mat.resize(i1, i1);
   //if(nchunks == 1){
   //  VarMat = P1Mat * (P1Mat.t());
   //}
 
-  arma::sp_imat P1Mat; 
-  arma::sp_imat P2Mat; 
+  arma::sp_imat p1_mat; 
+  arma::sp_imat p2_mat; 
   // the region includes more markers than limitation, so P1Mat and P2Mat have been put in hard drive
   if(nchunks >= 1)
   {
@@ -264,43 +264,43 @@ void LDmatRegionInCPP(
 
     for(unsigned int index1 = 0; index1 < nchunks; index1++)
     {
-      last_row = first_row + mPassCVVec.at(index1) - 1;
+      last_row = first_row + m_pass_cv_vec.at(index1) - 1;
 
-      std::string P1MatFile = t_outputFile + "_P1Mat_Chunk_" + std::to_string(index1) + ".bin";
+      std::string p1_mat_file = t_outputFile + "_P1Mat_Chunk_" + std::to_string(index1) + ".bin";
  
-      P1Mat.load(P1MatFile);
+      p1_mat.load(p1_mat_file);
 
        //P1Mat.print("P1Mat");
 
-      if(P1Mat.n_cols == 0) continue;
+      if(p1_mat.n_cols == 0) continue;
 
       // off-diagonal sub-matrix
       for(unsigned int index2 = 0; index2 < index1; index2++)
       {
         std::cout << "Analyzing chunks (" << index1 << "/" << nchunks - 1 << ", " << index2 << "/" << nchunks - 1 << ")........" << std::endl;
 
-        P2Mat.load(t_outputFile + "_P1Mat_Chunk_" + std::to_string(index2) + ".bin");
+        p2_mat.load(t_outputFile + "_P1Mat_Chunk_" + std::to_string(index2) + ".bin");
        //P2Mat.print("P2Mat");
 
-        if(P2Mat.n_cols == 0) continue;
-        arma::sp_imat offVarMat = P1Mat * (P2Mat.t());
+        if(p2_mat.n_cols == 0) continue;
+        arma::sp_imat off_var_mat = p1_mat * (p2_mat.t());
          
-	last_col = first_col + mPassCVVec.at(index2) - 1;
+	last_col = first_col + m_pass_cv_vec.at(index2) - 1;
 
-        VarMat.submat(first_row, first_col, last_row, last_col) = offVarMat;
-        VarMat.submat(first_col, first_row, last_col, last_row) = offVarMat.t();
+        var_mat.submat(first_row, first_col, last_row, last_col) = off_var_mat;
+        var_mat.submat(first_col, first_row, last_col, last_row) = off_var_mat.t();
         first_col = last_col + 1;
       }
 
       // diagonal sub-matrix
-      last_col = first_col + mPassCVVec.at(index1) - 1;
+      last_col = first_col + m_pass_cv_vec.at(index1) - 1;
       std::cout << "Analyzing chunks (" << index1 << "/" << nchunks - 1 << ", " << index1 << "/" << nchunks - 1 << ")........" << std::endl;
       //std::cout << "P2Mat.n_cols " << P2Mat.n_cols << std::endl;
-      P2Mat.load(t_outputFile + "_P1Mat_Chunk_" + std::to_string(index1) + ".bin");
+      p2_mat.load(t_outputFile + "_P1Mat_Chunk_" + std::to_string(index1) + ".bin");
 
-      arma::sp_imat diagVarMat = P1Mat * (P2Mat.t());
+      arma::sp_imat diag_var_mat = p1_mat * (p2_mat.t());
 
-      VarMat.submat(first_row, first_col, last_row, last_col) = diagVarMat;
+      var_mat.submat(first_row, first_col, last_row, last_col) = diag_var_mat;
 
       first_row = last_row + 1;
       first_col = 0;
@@ -309,66 +309,66 @@ void LDmatRegionInCPP(
 
     for(unsigned int index1 = 0; index1 < nchunks; index1++)
     {
-      std::string P1MatFile = t_outputFile + "_P1Mat_Chunk_" + std::to_string(index1) + ".bin";
+      std::string p1_mat_file = t_outputFile + "_P1Mat_Chunk_" + std::to_string(index1) + ".bin";
       //std::string P2MatFile = t_outputFile + "_P2Mat_Chunk_" + std::to_string(index1) + ".bin";
       //const char* File2 = P2MatFile.c_str();
-      remove_temp_file(P1MatFile);
+      remove_temp_file(p1_mat_file);
       //std::remove(File2);
     }
 
   }
 
   //VarMat.print("VarMat");
-  if(!VarMat.save(t_outputFile + "_"+regionName+".txt", arma::coord_ascii)){
+  if(!var_mat.save(t_outputFile + "_"+regionName+".txt", arma::coord_ascii)){
     Rcpp::stop("Could not write the output file " + t_outputFile + "_" + regionName + ".txt");
   }
-  VarMat.clear();
+  var_mat.clear();
 
-  writeOutfile_single_LDmat(chrVec,
-		  posVec,
-		  refVec,
-		  altVec,
-		  infoVec,
-		  altCountsVec,
-		  missingRateVec,
-		  N_Vec,
+  write_outfile_single_ld_mat(chr_vec,
+		  pos_vec,
+		  ref_vec,
+		  alt_vec,
+		  info_vec,
+		  alt_counts_vec,
+		  missing_rate_vec,
+		  n_vec,
 		  regionName);
 }
 
 
-void writeOutfile_single_LDmat(
-                        std::vector<std::string> & chrVec,
-                        std::vector<std::string> & posVec,
-                        std::vector<std::string> & refVec,
-                        std::vector<std::string> & altVec,
-			std::vector<std::string> & infoVec,
-                        std::vector<double> & altCountsVec,
-                        std::vector<double> & missingRateVec,
-                        std::vector<uint32_t> & N_Vec,
-			std::string regionName
+void write_outfile_single_ld_mat(
+                        std::vector<std::string> & t_chr_vec,
+                        std::vector<std::string> & t_pos_vec,
+                        std::vector<std::string> & t_ref_vec,
+                        std::vector<std::string> & t_alt_vec,
+			std::vector<std::string> & t_info_vec,
+                        std::vector<double> & t_alt_counts_vec,
+                        std::vector<double> & t_missing_rate_vec,
+                        std::vector<uint32_t> & t_n_vec,
+			std::string t_region_name
 ){
 	
   int numtest = 0;
-  for(unsigned int k = 0; k < chrVec.size(); k++){
-    if(!std::isnan(altCountsVec.at(k))){
-      OutFile_single_LDmat << chrVec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << posVec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << refVec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << altVec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << altCountsVec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << N_Vec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << missingRateVec.at(k);
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << regionName;
-      OutFile_single_LDmat << "\t";
-      OutFile_single_LDmat << numtest;
-      OutFile_single_LDmat << "\n";
+  for(unsigned int k = 0; k < t_chr_vec.size(); k++){
+    if(!std::isnan(t_alt_counts_vec.at(k))){
+      g_out_file_single_ld_mat << t_chr_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_pos_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_ref_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_alt_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_alt_counts_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_n_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_missing_rate_vec.at(k);
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << t_region_name;
+      g_out_file_single_ld_mat << "\t";
+      g_out_file_single_ld_mat << numtest;
+      g_out_file_single_ld_mat << "\n";
       numtest = numtest + 1;
     }	    
   }
@@ -381,14 +381,14 @@ bool openOutfile_single_LDmat(bool isappend){
       // A stream left open by a failed run would make open() fail; close it first.
       closeOutfile_single_LDmat(false);
       if(!isappend){
-        OutFile_single_LDmat.open(g_outputFilePrefixSingle_LDmat.c_str());
-	isopen = OutFile_single_LDmat.is_open();
+        g_out_file_single_ld_mat.open(g_output_file_prefix_single_ld_mat.c_str());
+	isopen = g_out_file_single_ld_mat.is_open();
 	if(isopen){	    
-          OutFile_single_LDmat << "CHR\tPOS\tMajor_Allele\tMinor_Allele\tMAC\tN\tMissing_rate\tSet\tIndex\n";
+          g_out_file_single_ld_mat << "CHR\tPOS\tMajor_Allele\tMinor_Allele\tMAC\tN\tMissing_rate\tSet\tIndex\n";
          }
        }else{
-         OutFile_single_LDmat.open(g_outputFilePrefixSingle_LDmat.c_str(), std::ofstream::out | std::ofstream::app);
-         isopen = OutFile_single_LDmat.is_open();
+         g_out_file_single_ld_mat.open(g_output_file_prefix_single_ld_mat.c_str(), std::ofstream::out | std::ofstream::app);
+         isopen = g_out_file_single_ld_mat.is_open();
        }
        return(isopen);
 }
@@ -397,15 +397,15 @@ bool openOutfile_single_LDmat(bool isappend){
 // [[Rcpp::export]]
 void flushOutfile_single_LDmat(){
   // a chunk's rows must be on disk before R records the chunk as done in the index
-  if(OutFile_single_LDmat.is_open() && OutFile_single_LDmat.flush().fail()) Rcpp::stop("Could not write the output file " + g_outputFilePrefixSingle_LDmat);
+  if(g_out_file_single_ld_mat.is_open() && g_out_file_single_ld_mat.flush().fail()) Rcpp::stop("Could not write the output file " + g_output_file_prefix_single_ld_mat);
 }
 
 
 // [[Rcpp::export]]
 void closeOutfile_single_LDmat(bool t_commit = false){
-  if(OutFile_single_LDmat.is_open()){
-    OutFile_single_LDmat.close();
+  if(g_out_file_single_ld_mat.is_open()){
+    g_out_file_single_ld_mat.close();
     // only the success close (t_commit) raises: a close on failure must not replace the error that caused it
-    if(t_commit && OutFile_single_LDmat.fail()) Rcpp::stop("Could not write the output file " + g_outputFilePrefixSingle_LDmat);
+    if(t_commit && g_out_file_single_ld_mat.fail()) Rcpp::stop("Could not write the output file " + g_output_file_prefix_single_ld_mat);
   }
 }
