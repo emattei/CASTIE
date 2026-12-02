@@ -1587,7 +1587,7 @@ SAIGE.getRegionList_new <- function(marker_group_line,
             orderposind <- order(as.numeric(tstrsplit(SNP, ":")[[2]]))
             SNP <- SNP[orderposind]
             annoIndicatorMat <- annoIndicatorMat[orderposind, , drop = F]
-            if (nrow(WEIGHT) == length(orderposind)) {
+            if (nline_per_gene >= 3) { # WEIGHT is c(0) without weights
               WEIGHT <- WEIGHT[orderposind, , drop = F]
             }
           }
