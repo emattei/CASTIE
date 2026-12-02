@@ -11,8 +11,6 @@
 #include "SPA.hpp"
 #include "UTIL.hpp"
 #include "approxfun.hpp"
-#include "getMem.hpp"
-#include "getMem.hpp"
 #include <thread>         // std::this_thread::sleep_for
 #include <chrono>         // std::chrono::seconds
 #include <boost/iostreams/filter/zstd.hpp>
