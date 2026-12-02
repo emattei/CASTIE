@@ -1584,9 +1584,9 @@ void mainMarkerInCPP(
 	//std::cout << "HEREa1a" << std::endl;
 	//std::cout << "P2Mat_g " << P2Mat_g.n_rows << " " << P2Mat_g.n_cols << std::endl;
 	//std::cout << "t_P2Vec " << t_P2Vec.n_elem << std::endl;
-	p2_mat_g.col(0) = sqrt(g_saige_obj->m_var_ratio_val)*t_p2_vec;
+	p2_mat_g.col(0) = std::sqrt(g_saige_obj->m_var_ratio_val)*t_p2_vec;
 	//std::cout << "HEREa1b" << std::endl;
-	var_mat_g = sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t() * p2_mat_g;
+	var_mat_g = std::sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t() * p2_mat_g;
 	//VarMat_g.print("VarMat_g");
 	//std::cout << "HEREa1c" << std::endl;
 	var_inv_mat_g = var_mat_g.i();
@@ -2751,10 +2751,10 @@ Rcpp::List mainRegionInCPP(
 	  //std::cout << "q " << q << std::endl;
 	  //std::cout << "i1InChunk " << i1InChunk << std::endl;
           //P1Mat.row(i1InChunk) = sqrt(ptr_gSAIGEobj->m_varRatioVal)*gtildeVec.t();
-          P1Mat.row(i_mt*m1 + i1_in_chunk_vec(i_mt)) = sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t();
+          P1Mat.row(i_mt*m1 + i1_in_chunk_vec(i_mt)) = std::sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t();
 	  //std::cout << "P2Mat.n_rows " << P2Mat.n_rows << " P2Mat.n_cols " << P2Mat.n_cols << std::endl;
           //P2Mat.col(i1InChunk) = sqrt(ptr_gSAIGEobj->m_varRatioVal)*P2Vec;
-          P2Mat.col(i_mt*m1 + i1_in_chunk_vec(i_mt)) = sqrt(g_saige_obj->m_var_ratio_val)*p2_vec;
+          P2Mat.col(i_mt*m1 + i1_in_chunk_vec(i_mt)) = std::sqrt(g_saige_obj->m_var_ratio_val)*p2_vec;
 	}
      }//if(t_regionTestType != "BURDEN" || t_isSingleinGroupTest){ 
 
@@ -3234,9 +3234,9 @@ if(i2 > 0){
 
 	  //std::cout << "ptr_gSAIGEobj->m_varRatioVal " << ptr_gSAIGEobj->m_varRatioVal << std::endl; 
 	  //P2Vec.print("P2Vec");
-	  P1Mat.row(i_mt*m1new + i1_in_chunk_vec(i_mt)) = sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t();
+	  P1Mat.row(i_mt*m1new + i1_in_chunk_vec(i_mt)) = std::sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t();
           //P2Mat.col(i1InChunk) = sqrt(ptr_gSAIGEobj->m_varRatioVal)*P2Vec;
-          P2Mat.col(i_mt*m1new + i1_in_chunk_vec(i_mt)) = sqrt(g_saige_obj->m_var_ratio_val)*p2_vec;
+          P2Mat.col(i_mt*m1new + i1_in_chunk_vec(i_mt)) = std::sqrt(g_saige_obj->m_var_ratio_val)*p2_vec;
 
 
         //P1Mat.row(i1InChunk) = sqrt(ptr_gSAIGEobj->m_varRatioVal)*gtildeVec.t();
@@ -4130,8 +4130,8 @@ void assign_conditionMarkers_factors(
   }
 
       g_saige_obj->get_adj_g(g_vec, gtilde_vec);
-      p1_mat.row(j_mt) = sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t();
-      p2_mat.col(j_mt) = sqrt(g_saige_obj->m_var_ratio_val)*p2_vec;
+      p1_mat.row(j_mt) = std::sqrt(g_saige_obj->m_var_ratio_val)*gtilde_vec.t();
+      p2_mat.col(j_mt) = std::sqrt(g_saige_obj->m_var_ratio_val)*p2_vec;
       //P1Mat.row(i) = gtildeVec.t();
       //P2Mat.col(i) = P2Vec;
       maf_vec(j_mt) = maf;
@@ -4341,7 +4341,7 @@ arma::vec fast_logistf_fit(arma::mat & x,
 	pi_0 = -x * beta - offset;
   	pi_0 = arma::exp(pi_0) + 1;
   	pi_1 = 1/pi_0;
-	if((iter == maxit) || ( (arma::max(arma::abs(delta)) <= xconv) & (abs(u_star).is_zero(gconv)))){
+	if((iter == maxit) || ( (arma::max(arma::abs(delta)) <= xconv) & (arma::abs(u_star).is_zero(gconv)))){
 		isfirthconverge = true;
 		break;
 	}
@@ -5011,7 +5011,7 @@ void copy_singleInGroup(){
     std::cout << "Error in Opening the temp file!" << std::endl;
   }
   std::string str;
-  while (getline(ini_file, str))
+  while (std::getline(ini_file, str))
   {
     t_out_file_single_in_group << str << "\n"; 	
   }
@@ -5852,7 +5852,7 @@ arma::fvec getPCG1ofSigmaAndVector_multiV(arma::fvec& wVec,  arma::fvec& tauVec,
             if (iter >= maxiterPCG){
                 Rcpp::stop("PCG did not converge within the maximum number of iterations (%d). Try increasing maxiterPCG or adjusting tolPCG.", maxiterPCG);
             }
-            cout << "iter from getPCG1ofSigmaAndVector " << iter << endl;
+            std::cout << "iter from getPCG1ofSigmaAndVector " << iter << std::endl;
         }
 } 
         return(x_vec);
@@ -5881,7 +5881,7 @@ void set_permute_ginge_indices_direct(arma::ivec indices) {
 
 // [[Rcpp::export]]
 Rcpp::NumericVector nb(int n) {
-        return(rbinom(n,1,0.5));
+        return(Rcpp::rbinom(n,1,0.5));
 }
 
 // [[Rcpp::export]]
@@ -6250,7 +6250,7 @@ void clearSigmaInvSMWcache() {
 // [[Rcpp::export]]
 Rcpp::List fitglmmaiRPCG_multiV(arma::fvec& Yvec, arma::fmat& Xmat, arma::fvec &wVec,  arma::fvec & tauVec, arma::ivec & fixtauVec, arma::fvec& Sigma_iY, arma::fmat & Sigma_iX, arma::fmat & cov,
 int nrun, int maxiterPCG, float tolPCG, float tol, float traceCVcutoff, bool LOCO){
-        Function warning("warning");
+        Rcpp::Function warning("warning");
 
         unsigned int k1 = g_num_kmat;
 
@@ -6357,7 +6357,7 @@ int nrun, int maxiterPCG, float tolPCG, float tol, float traceCVcutoff, bool LOC
 			tauVec.elem(covariance_idx_vec_sub1) = tau_vecabs % (arma::sqrt(tauVec.elem(covariance_idx_vec_sub2) % tauVec.elem(covariance_idx_vec_sub3)));			
 		}	
         }
-         return List::create(Named("tau") = tauVec, Named("AI") = ai1, Named("score") = score1);
+         return Rcpp::List::create(Rcpp::Named("tau") = tauVec, Rcpp::Named("AI") = ai1, Rcpp::Named("score") = score1);
 }
 
 
@@ -6781,7 +6781,7 @@ int nrun, int maxiterPCG, float tolPCG, float traceCVcutoff, bool LOCO){
         trace.print("Trace");
         //arma::fvec PAPY_1 = getPCG1ofSigmaAndVector_multiV(wVec, tauVec, APY, maxiterPCG, tolPCG);
         //arma::fvec PAPY = PAPY_1 - Sigma_iX * (cov1 * (Sigma_iXt * PAPY_1));
-        return Rcpp::List::create(Named("YPAPY") = ypapy_update, Named("Trace") = trace,Named("PY") = py1,Named("AI") = ai_update);
+        return Rcpp::List::create(Rcpp::Named("YPAPY") = ypapy_update, Rcpp::Named("Trace") = trace,Rcpp::Named("PY") = py1,Rcpp::Named("AI") = ai_update);
 }
 
 
@@ -6832,7 +6832,7 @@ arma::fvec GetTrace_multiV(arma::fmat Sigma_iX, arma::fmat& Xmat, arma::fvec& wV
                 for(int i = nrun_trace_start; i < nrun_trace_end; i++){
 
                         u_vec0 = nb(nnomissing);
-                        u_vec = as<arma::fvec>(u_vec0);
+                        u_vec = Rcpp::as<arma::fvec>(u_vec0);
                         u_vec = u_vec*2 - 1;
 
 			//std::cout << "GetTrace_multiV Here 1" << std::endl;
@@ -7086,8 +7086,8 @@ arma::fvec GetTrace_multiV(arma::fmat Sigma_iX, arma::fmat& Xmat, arma::fvec& wV
                         temp_mat.resize(nrun_trace_end,k1);
                         temp_mat_update.resize(nrun_trace_end,q2);
                         //std::cout << "arma::mean(temp_mat0): " << arma::mean(temp_mat0) << std::endl;
-                        Rcout << "CV for trace random estimator using "<< nrun_trace_start << " runs is " << trace_cv <<  " > " << traceCVcutoff << std::endl;
-                        Rcout << "try " << nrun_trace_end << "runs" << std::endl;
+                        Rcpp::Rcout << "CV for trace random estimator using "<< nrun_trace_start << " runs is " << trace_cv <<  " > " << traceCVcutoff << std::endl;
+                        Rcpp::Rcout << "try " << nrun_trace_end << "runs" << std::endl;
                 } // end if arma::any(traceCV > traceCVcutoff)
 
         } // end while  arma::any(traceCV > traceCVcutoff)
@@ -7215,7 +7215,7 @@ Rcpp::List getCoefficients_multiV(arma::fvec& Yvec, arma::fmat& Xmat, arma::fvec
           cov = arma::inv_sympd(arma::symmatu(xmatt * sigma_i_x));
         } catch (const std::exception& e) {
           cov = arma::pinv(arma::symmatu(xmatt * sigma_i_x));
-          cout << "inv_sympd failed, inverted with pinv" << endl;
+          std::cout << "inv_sympd failed, inverted with pinv" << std::endl;
         }
         // (the 31 x 31 cov was printed here on every call: ~45 times per gene)
         arma::fmat sigma_i_xt = sigma_i_x.t();
@@ -7223,7 +7223,7 @@ Rcpp::List getCoefficients_multiV(arma::fvec& Yvec, arma::fmat& Xmat, arma::fvec
         arma::fvec alpha = cov * sigmai_xt_y;
 	
         arma::fvec eta = Yvec - tauVec(0) * (sigma_i_y - sigma_i_x * alpha) / wVec;
-        return Rcpp::List::create(Named("Sigma_iY") = sigma_i_y, Named("Sigma_iX") = sigma_i_x, Named("cov") = cov, Named("alpha") = alpha, Named("eta") = eta);
+        return Rcpp::List::create(Rcpp::Named("Sigma_iY") = sigma_i_y, Rcpp::Named("Sigma_iX") = sigma_i_x, Rcpp::Named("cov") = cov, Rcpp::Named("alpha") = alpha, Rcpp::Named("eta") = eta);
 }
 
 
@@ -7283,7 +7283,7 @@ arma::fvec get_DiagofKin(){
 
 
 //http://gallery.rcpp.org/articles/parallel-inner-product/
-struct CorssProdUsingSubMarker : public Worker
+struct CorssProdUsingSubMarker : public RcppParallel::Worker
 {
         // source vectors
         arma::fcolvec & m_b_vec;
@@ -7306,7 +7306,7 @@ struct CorssProdUsingSubMarker : public Worker
                 m_n = g_null_geno_obj->get_nnomissing();
                 m_bout.zeros(m_n);
         }
-        CorssProdUsingSubMarker(const CorssProdUsingSubMarker& t_corss_prod_using_sub_marker, Split)
+        CorssProdUsingSubMarker(const CorssProdUsingSubMarker& t_corss_prod_using_sub_marker, RcppParallel::Split)
                 : m_b_vec(t_corss_prod_using_sub_marker.m_b_vec)
         {
 
@@ -7346,7 +7346,7 @@ arma::fvec parallelCrossProd_usingSubMarker(arma::fcolvec & bVec) {
   // declare the InnerProduct instance that takes a pointer to the vector data
         int m_m_submarker = getSubMarkerNum();
         CorssProdUsingSubMarker corss_prod_using_sub_marker(bVec);
-        parallelReduce(0, m_m_submarker, corss_prod_using_sub_marker);
+        RcppParallel::parallelReduce(0, m_m_submarker, corss_prod_using_sub_marker);
         return corss_prod_using_sub_marker.m_bout/m_m_submarker;
 }
 
@@ -7363,7 +7363,7 @@ arma::fvec getCrossprodMatAndKin_usingSubMarker(arma::fcolvec& bVec){
 
 
 //The code below is from http://gallery.rcpp.org/articles/parallel-inner-product/
-struct InnerProduct : public Worker
+struct InnerProduct : public RcppParallel::Worker
 {
    // source vectors
    std::vector<float> m_x;
@@ -7375,7 +7375,7 @@ struct InnerProduct : public Worker
    // constructors
    InnerProduct(const std::vector<float> t_x, const std::vector<float> t_y)
       : m_x(t_x), m_y(t_y), m_product(0) {}
-   InnerProduct(const InnerProduct& t_inner_product, Split)
+   InnerProduct(const InnerProduct& t_inner_product, RcppParallel::Split)
       : m_x(t_inner_product.m_x), m_y(t_inner_product.m_y), m_product(0) {}
 
    // process just the elements of the range I've been asked to
@@ -7402,7 +7402,7 @@ float parallelInnerProduct(std::vector<float> &x, std::vector<float> &y) {
    InnerProduct inner_product(x, y);
 
    // call paralleReduce to start the work
-   parallelReduce(0, x.size(), inner_product);
+   RcppParallel::parallelReduce(0, x.size(), inner_product);
 
    // return the computed product
    return inner_product.m_product/xsize;
@@ -7482,7 +7482,7 @@ Rcpp::List createSparseKin(arma::fvec& markerIndexVec, float relatednessCutoff, 
 
         }
 
-        return Rcpp::List::create(Named("iIndex") = i_index_vec2, Named("jIndex") = j_index_vec2, Named("kinValue") = kin_value_vec2);
+        return Rcpp::List::create(Rcpp::Named("iIndex") = i_index_vec2, Rcpp::Named("jIndex") = j_index_vec2, Rcpp::Named("kinValue") = kin_value_vec2);
 }
 
 
@@ -7540,7 +7540,7 @@ Rcpp::List refineKin(float relatednessCutoff){
 
 
         std::cout << "kinValueVec2.size(): " << kin_value_vec2.size() << std::endl;
-        return Rcpp::List::create(Named("iIndex") = i_index_vec2, Named("jIndex") = j_index_vec2, Named("kinValue") = kin_value_vec2);
+        return Rcpp::List::create(Rcpp::Named("iIndex") = i_index_vec2, Rcpp::Named("jIndex") = j_index_vec2, Rcpp::Named("kinValue") = kin_value_vec2);
 }
 
 // [[Rcpp::export]]
@@ -8115,7 +8115,7 @@ void Get_MultiMarkersBySample_StdGeno(arma::fvec& markerIndexVec, std::vector<fl
 
 
 //http://gallery.rcpp.org/articles/parallel-inner-product/
-struct CorssProd : public Worker
+struct CorssProd : public RcppParallel::Worker
 {
         // source vectors
         arma::fcolvec & m_b_vec;
@@ -8136,7 +8136,7 @@ struct CorssProd : public Worker
                 m_msub_mafge1perc=0;
                 //ptr_gNULLGENOobj->getnumberofMarkerswithMAFge_minMAFtoConstructGRM();
         }
-        CorssProd(const CorssProd& t_corss_prod, Split)
+        CorssProd(const CorssProd& t_corss_prod, RcppParallel::Split)
                 : m_b_vec(t_corss_prod.m_b_vec)
         {
 
@@ -8177,7 +8177,7 @@ struct CorssProd : public Worker
 
 
 //http://gallery.rcpp.org/articles/parallel-inner-product/
-struct CorssProdLoco : public Worker
+struct CorssProdLoco : public RcppParallel::Worker
 {
         // source vectors
         arma::fcolvec & m_b_vec;
@@ -8203,7 +8203,7 @@ struct CorssProdLoco : public Worker
                 m_msub_mafge1perc=0;
                 //ptr_gNULLGENOobj->getnumberofMarkerswithMAFge_minMAFtoConstructGRM();
         }
-        CorssProdLoco(const CorssProdLoco& t_corss_prod_loco, Split)
+        CorssProdLoco(const CorssProdLoco& t_corss_prod_loco, RcppParallel::Split)
                 : m_b_vec(t_corss_prod_loco.m_b_vec)
         {
 
@@ -8254,7 +8254,7 @@ arma::fvec parallelCrossProd(arma::fcolvec & bVec) {
         CorssProd corss_prod(bVec);
 
   // call paralleReduce to start the work
-        parallelReduce(0, msub_mafge1perc, corss_prod);
+        RcppParallel::parallelReduce(0, msub_mafge1perc, corss_prod);
 
         //cout << "print test; M: " << M << endl;
         //for(int i=0; i<10; ++i)
@@ -8289,7 +8289,7 @@ arma::fvec parallelCrossProd_full(arma::fcolvec & bVec, int & markerNum) {
 
         //std::cout << "Msub_mafge1perc ok  " << Msub_mafge1perc << std::endl;
   // call paralleReduce to start the work
-        parallelReduce(0, msub_mafge1perc, corss_prod);
+        RcppParallel::parallelReduce(0, msub_mafge1perc, corss_prod);
         markerNum = corss_prod.m_msub_mafge1perc;
         //std::cout << "markerNum " << markerNum << std::endl;
 
@@ -8323,7 +8323,7 @@ arma::fvec parallelCrossProd_LOCO(arma::fcolvec & bVec) {
         int start_index = g_null_geno_obj->get_start_index();
         int end_index = g_null_geno_obj->get_end_index();
 
-        parallelReduce(start_index, end_index+1, corss_prod);
+        RcppParallel::parallelReduce(start_index, end_index+1, corss_prod);
 
 
 
@@ -8420,7 +8420,7 @@ void findIndiceRelatedSample(){
   std::cout << "a " << a << std::endl;
   std::cout << "b " << b << std::endl;
 
-  parallelFor(0, total_combination, indices_related_samples);
+  RcppParallel::parallelFor(0, total_combination, indices_related_samples);
 
 //  arma::fmat xout(output.size()+Ntotal,2);
 
@@ -8443,7 +8443,7 @@ void findIndiceRelatedSample(){
 }
 
 
-struct SparseGrmUsingOneMarker : public Worker {
+struct SparseGrmUsingOneMarker : public RcppParallel::Worker {
    // input matrix to read from
   // arma::imat & iMat;
    // output matrix to write to
@@ -8496,13 +8496,13 @@ void parallelcalsparseGRM(arma::fvec &GRMvec) {
 //  std::cout << "iMat.n_cols " << iMat.n_cols << std::endl;
   // call parallelFor to do the work
 //  parallelFor(0, iMat.n_rows, sparseGRMUsingOneMarker);
-  parallelFor(0, g_null_geno_obj->get_indice_vec().size(), sparse_grm_using_one_marker);
+  RcppParallel::parallelFor(0, g_null_geno_obj->get_indice_vec().size(), sparse_grm_using_one_marker);
 
   // return the output matrix
   // return GRMvec;
 }
 
-struct SumTwoVec : public Worker
+struct SumTwoVec : public RcppParallel::Worker
 {
    // source vectors
    arma::fvec &m_x;
@@ -8534,7 +8534,7 @@ void  parallelsumTwoVec(arma::fvec &x) {
   SumTwoVec sum_two_vec(x, sum_vec);
 
   // call parallelFor to do the work
-  parallelFor(0, x.n_elem, sum_two_vec);
+  RcppParallel::parallelFor(0, x.n_elem, sum_two_vec);
 
 }
 
@@ -8558,7 +8558,7 @@ void setgeno(std::string bedfile, std::string bimfile, std::string famfile, std:
         //ptr_gNULLGENOobj->printAlleleFreqVec();
         //ptr_gNULLGENOobj->printGenoVec();
         int stop_s=clock();
-        cout << "time: " << (stop_s-start_s)/double(CLOCKS_PER_SEC)*1000 << endl;
+        std::cout << "time: " << (stop_s-start_s)/double(CLOCKS_PER_SEC)*1000 << std::endl;
 }
 
 
@@ -9739,7 +9739,7 @@ arma::fvec getprod_eMat(arma::fvec& bVec){
 // [[Rcpp::export]]
 Rcpp::List fitglmmaiRPCG_multiV_eMat(arma::fvec& Yvec, arma::fmat& Xmat, arma::fvec &wVec,  arma::fvec & tauVec, arma::ivec & fixtauVec, arma::fvec& Sigma_iY, arma::fmat & Sigma_iX, arma::fmat & cov,
 int nrun, int maxiterPCG, float tolPCG, float tol, float traceCVcutoff, bool LOCO){
-        Function warning("warning");
+        Rcpp::Function warning("warning");
 
         unsigned int k1 = g_num_kmat;
 
@@ -9846,7 +9846,7 @@ int nrun, int maxiterPCG, float tolPCG, float tol, float traceCVcutoff, bool LOC
                         tauVec.elem(covariance_idx_vec_sub1) = tau_vecabs % (arma::sqrt(tauVec.elem(covariance_idx_vec_sub2) % tauVec.elem(covariance_idx_vec_sub3)));
                 }
         }
-         return List::create(Named("tau") = tauVec, Named("AI") = ai1, Named("score") = score1);
+         return Rcpp::List::create(Rcpp::Named("tau") = tauVec, Rcpp::Named("AI") = ai1, Rcpp::Named("score") = score1);
 }
 
 /*
@@ -10118,7 +10118,7 @@ int nrun, int maxiterPCG, float tolPCG, float traceCVcutoff, bool LOCO){
         //Trace.print("Trace");
         //arma::fvec PAPY_1 = getPCG1ofSigmaAndVector_multiV(wVec, tauVec, APY, maxiterPCG, tolPCG);
         //arma::fvec PAPY = PAPY_1 - Sigma_iX * (cov1 * (Sigma_iXt * PAPY_1));
-        return Rcpp::List::create(Named("YPAPY") = ypapy_update, Named("Trace") = trace,Named("PY") = py1,Named("AI") = ai_update);
+        return Rcpp::List::create(Rcpp::Named("YPAPY") = ypapy_update, Rcpp::Named("Trace") = trace,Rcpp::Named("PY") = py1,Rcpp::Named("AI") = ai_update);
 }
 
 
@@ -10256,7 +10256,7 @@ arma::fvec GetTrace_multiV_eMat(arma::fmat Sigma_iX, arma::fmat& Xmat, arma::fve
                 for(int i = nrun_trace_start; i < nrun_trace_end; i++){
 
                         u_vec0 = nb(nnomissing);
-                        u_vec = as<arma::fvec>(u_vec0);
+                        u_vec = Rcpp::as<arma::fvec>(u_vec0);
                         u_vec = u_vec*2 - 1;
 
                         //std::cout << "GetTrace_multiV Here 1" << std::endl;
@@ -10385,8 +10385,8 @@ arma::fvec GetTrace_multiV_eMat(arma::fmat Sigma_iX, arma::fmat& Xmat, arma::fve
                         nrun_trace_end = nrun_trace_end + 10;
                         temp_mat.resize(nrun_trace_end,k1);
                         temp_mat_update.resize(nrun_trace_end,q2);
-                        Rcout << "CV for trace random estimator using "<< nrun_trace_start << " runs is " << trace_cv <<  " > " << traceCVcutoff << std::endl;
-                        Rcout << "try " << nrun_trace_end << "runs" << std::endl;
+                        Rcpp::Rcout << "CV for trace random estimator using "<< nrun_trace_start << " runs is " << trace_cv <<  " > " << traceCVcutoff << std::endl;
+                        Rcpp::Rcout << "try " << nrun_trace_end << "runs" << std::endl;
                 } // end if arma::any(traceCV > traceCVcutoff)
 
         } // end while  arma::any(traceCV > traceCVcutoff)

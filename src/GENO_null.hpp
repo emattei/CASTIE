@@ -1,9 +1,7 @@
 
-#ifndef NullGENO_HPP
+#ifndef NULL_GENO_HPP
 #define NULL_GENO_HPP
 
-
-#define ARMA_USE_SUPERLU 1
 //[[Rcpp::depends(RcppArmadillo)]]
 #include <RcppArmadillo.h>
 //[[Rcpp::depends(RcppParallel)]]
@@ -19,10 +17,6 @@
 #include <ctime>// include this header for calculating execution time
 #include <cassert>
 #include <boost/date_time.hpp> // for gettimeofday and timeval
-#include "getMem.hpp"
-using namespace Rcpp;
-using namespace std;
-using namespace RcppParallel;
 
 namespace null_geno {
 
@@ -43,7 +37,7 @@ private:
 	void set_std_geno_look_up_arr(float t_maf_val, float t_invsd_val, arma::fvec & t_std_geno_look_up_arr);
 	void set_genotype(unsigned char* t_c, const int t_pos, const int t_geno);
 	void init_one_snp_geno();
-	void get_one_snp_geno_at_beginning(size_t t_snp_idx, vector<int> & t_index_na, vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr);
+	void get_one_snp_geno_at_beginning(size_t t_snp_idx, std::vector<int> & t_index_na, std::vector<unsigned char> & t_geno_vec_one_marker_old, float & t_alt_freq, float & t_missing_rate, int & t_mac,  int & t_allele_count, bool & t_pass_qc, size_t t_snp_idx_new, bool & t_pass_var_ratio , size_t t_snp_idx_vr);
 
 	//to chunk the geno vector to avoid large continuous memory usage
         int m_num_markers_of_each_array;
@@ -74,7 +68,7 @@ private:
         size_t m_nnomissing;
         std::vector<float>      m_invstdv_vec0;
         arma::fvec      m_invstdv_vec;
-        vector<int>     m_ptr_sub_sample_in_geno;
+        std::vector<int>     m_ptr_sub_sample_in_geno;
         std::vector<bool> m_indicator_geno_samples_with_pheno_in;
         std::vector<float>      m_allele_freq_vec0;
         arma::fvec      m_allele_freq_vec;
