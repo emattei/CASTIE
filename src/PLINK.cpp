@@ -163,6 +163,17 @@ void PlinkClass::set_pos_sample_in_plink(std::vector<std::string> & t_sample_in_
 //   return posMarkerInPlink;
 // }
 
+const std::vector<unsigned char> & PlinkClass::read_marker_bytes(uint64_t t_g_index)
+{
+  // Absolute seek: t_gIndex_prev is not always the marker read last (marker 0, decreasing indices)
+  uint64_t pos_seek = 3 + m_num_bytes_of_each_marker0 * t_g_index;
+  if(fseeko(m_fin, pos_seek, SEEK_SET) != 0)
+    Rcpp::stop("Cannot seek to marker %d in plink bed file %s.", t_g_index + 1, m_bed_file);
+  if(fread((char*)(&m_one_marker_g4[0]), 1, m_num_bytes_of_each_marker0 , m_fin) != m_num_bytes_of_each_marker0)
+    Rcpp::stop("The plink bed file %s is truncated: it ends before marker %d.", m_bed_file, t_g_index + 1);
+  return m_one_marker_g4;
+}
+
 void PlinkClass::close_geno_file(){
         if (m_fin) fclose(m_fin);
         m_fin = NULL;
@@ -202,14 +213,7 @@ void PlinkClass::get_one_marker(uint64_t & t_g_index_prev,
       Rcpp::stop("Check PlinkClass::getOneMarker, if t_isTrueGenotype = FALSE, then t_isOnlyOutputNonZero should be FALSE.");
   }
  
-  // Absolute seek: t_gIndex_prev is not always the marker read last (marker 0, decreasing indices)
-  uint64_t pos_seek = 3 + m_num_bytes_of_each_marker0 * t_g_index;
-  if(fseeko(m_fin, pos_seek, SEEK_SET) != 0)
-    Rcpp::stop("Cannot seek to marker %d in plink bed file %s.", t_g_index + 1, m_bed_file);
-  //m_ibedFile.seekg(posSeek);
-  //m_ibedFile.read((char*)(&m_OneMarkerG4[0]), m_numBytesofEachMarker0);
-  if(fread((char*)(&m_one_marker_g4[0]), 1, m_num_bytes_of_each_marker0 , m_fin) != m_num_bytes_of_each_marker0)
-    Rcpp::stop("The plink bed file %s is truncated: it ends before marker %d.", m_bed_file, t_g_index + 1);
+  read_marker_bytes(t_g_index);
 
   t_index_for_missing.clear();
   t_index_for_non_zero.clear();

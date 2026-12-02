@@ -100,6 +100,9 @@ public:
 			 arma::vec & t_one_marker_g1);
 			 //std::vector<double>& OneMarkerG1);
 
+  // The packed 2-bit bytes of marker t_g_index, all m_n0 samples, in .bed order; valid until the next read.
+  const std::vector<unsigned char> & read_marker_bytes(uint64_t t_g_index);
+  uint32_t get_m0(){return m_m0;}
   uint32_t get_n0(){return m_n0;}
   uint32_t get_n(){return m_n;}
 
