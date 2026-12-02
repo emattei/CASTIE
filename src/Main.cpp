@@ -1153,7 +1153,7 @@ void mainMarkerInCPP(
       indexNonZeroVec.clear();
 
 
-      flip = imputeGenoAndFlip(t_GVec, altFreq, altCounts,indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
+      flip = impute_geno_and_flip(t_GVec, altFreq, altCounts,indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
    
     arma::uvec indexZeroVec_arma, indexNonZeroVec_arma;
     //std::cout << "g_n_unique " << g_n_unique << std::endl;
@@ -2561,7 +2561,7 @@ Rcpp::List mainRegionInCPP(
     double w0;
     //double MAC = MAF * 2 * t_n * (1 - missingRate);   // checked on 08-10-2021
     double MAC = MAF * 2 * n * (1 - missingRate);   // checked on 08-10-2021
-    flip = imputeGenoAndFlip(GVec, altFreq, altCounts, indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
+    flip = impute_geno_and_flip(GVec, altFreq, altCounts, indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
     MAF = std::min(altFreq, 1 - altFreq);
     arma::uvec indexZeroVec_arma, indexNonZeroVec_arma, indexNonZeroVec_arma0;
     arma::vec t_GVec0;
@@ -3057,7 +3057,7 @@ if(i2 > 0){
 	  double MAC = MAF * 2 * t_n * (1 - missingRate);
 	  //std::cout << "MAC a " << MAC << std::endl;
 	  std::vector<uint32_t> indexForMissing;
-    	  flip = imputeGenoAndFlip(genoURVec, altFreq, altCounts, indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
+    	  flip = impute_geno_and_flip(genoURVec, altFreq, altCounts, indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
        	  for(unsigned int k = 0; k < indexForNonZero.n_elem; k++){
                 genoSumMat(indexForNonZero(k), jmr) = genoSumMat(indexForNonZero(k), jmr) + genoURVec(indexForNonZero(k)) * w0;
                 genoSumcount_noweight(jmr) = genoSumcount_noweight(jmr) + genoURVec(indexForNonZero(k));
@@ -4076,7 +4076,7 @@ void assign_conditionMarkers_factors(
 
   bool hasVarRatio;
  
-  flip = imputeGenoAndFlip(GVec, altFreq, altCounts, indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
+  flip = impute_geno_and_flip(GVec, altFreq, altCounts, indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
 
 
        arma::uvec indexZeroVec_arma, indexNonZeroVec_arma;
@@ -9119,7 +9119,7 @@ void mainMarkerInCPP_multi(
     imputationInfoVec.at(passj) = imputeInfo;
 
 
-    flip = imputeGenoAndFlip(t_GVec, altFreq, altCounts,indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
+    flip = impute_geno_and_flip(t_GVec, altFreq, altCounts,indexForMissing, g_impute_method, g_dosage_zerod_cutoff, g_dosage_zerod_MAC_cutoff, MAC, indexZeroVec, indexNonZeroVec);
 
     altFreqVec.at(passj) = altFreq;         // allele frequencies of ALT allele, this is not always < 0.5.
     altCountsVec.at(passj) = altCounts;         // allele frequencies of ALT allele, this is not always < 0.5.

@@ -151,7 +151,7 @@ void LDmatRegionInCPP(
     double MAF = std::min(altFreq, 1 - altFreq);
     double w0;
     double MAC = MAF * 2 * t_n * (1 - missingRate);   // checked on 08-10-2021
-    flip = imputeGenoAndFlip(GVec, altFreq, altCounts, indexForMissing, g_impute_method_LDmat, g_dosage_zerod_cutoff_LDmat, g_dosage_zerod_MAC_cutoff_LDmat, MAC, indexZeroVec, indexNonZeroVec);
+    flip = impute_geno_and_flip(GVec, altFreq, altCounts, indexForMissing, g_impute_method_LDmat, g_dosage_zerod_cutoff_LDmat, g_dosage_zerod_MAC_cutoff_LDmat, MAC, indexZeroVec, indexNonZeroVec);
     arma::uvec indexZeroVec_arma, indexNonZeroVec_arma;
     MAF = std::min(altFreq, 1 - altFreq);
     MAC = std::min(altCounts, t_n *2 - altCounts);

@@ -13,11 +13,11 @@ arma::vec nb(unsigned int n){
 
 
 
-double getWeights(std::string t_kernel, 
+double get_weights(std::string t_kernel, 
                   double t_freq, 
-                  arma::vec t_wBeta)
+                  arma::vec t_w_beta)
 {
-  if(t_wBeta.size() != 2)
+  if(t_w_beta.size() != 2)
     Rcpp::stop("The size of argument t_wBeta should be 2.");
   
   double weights;
@@ -26,110 +26,110 @@ double getWeights(std::string t_kernel,
   
   if(t_kernel == "linear.weighted"){
     Rcpp::NumericVector freq = {t_freq};
-    Rcpp::NumericVector temp = Rcpp::dbeta(freq, t_wBeta(0), t_wBeta(1));
+    Rcpp::NumericVector temp = Rcpp::dbeta(freq, t_w_beta(0), t_w_beta(1));
     weights = temp(0);
   }
   
   return weights;
 }
 
-void imputeGeno(arma::vec& t_GVec, 
-                double t_altFreq, 
-                std::vector<uint32_t> t_indexForMissing,
-                std::string t_imputeMethod) 
+void impute_geno(arma::vec& t_g_vec, 
+                double t_alt_freq, 
+                std::vector<uint32_t> t_index_for_missing,
+                std::string t_impute_method) 
 {
-  int nMissing = t_indexForMissing.size();
+  int n_missing = t_index_for_missing.size();
   
-  double imputeG = 0;
+  double impute_g = 0;
   
-  if(t_imputeMethod == "mean")
-    imputeG = 2 * t_altFreq;
+  if(t_impute_method == "mean")
+    impute_g = 2 * t_alt_freq;
   
-  if(t_imputeMethod == "none")
-    imputeG = arma::datum::nan;
+  if(t_impute_method == "none")
+    impute_g = arma::datum::nan;
   
-  if(t_imputeMethod == "bestguess")
-    imputeG = std::round(2 * t_altFreq);
+  if(t_impute_method == "bestguess")
+    impute_g = std::round(2 * t_alt_freq);
   
-  for(int i = 0; i < nMissing; i++){
-    uint32_t index = t_indexForMissing.at(i);
-    t_GVec.at(index) = imputeG;
+  for(int i = 0; i < n_missing; i++){
+    uint32_t index = t_index_for_missing.at(i);
+    t_g_vec.at(index) = impute_g;
   }
 }
 
 // used in Main.cpp::mainMarkerInCPP
-bool imputeGenoAndFlip(arma::vec& t_GVec, 
-                       double & t_altFreq,
-		       double & t_altCount, 
-                       std::vector<uint32_t> & t_indexForMissing,
+bool impute_geno_and_flip(arma::vec& t_g_vec, 
+                       double & t_alt_freq,
+		       double & t_alt_count, 
+                       std::vector<uint32_t> & t_index_for_missing,
                        std::string t_impute_method,
 		       double t_dosage_zerod_cutoff,
-		       double t_dosage_zerod_MAC_cutoff, 
-		       double & t_MAC,
-		       std::vector<uint> & t_indexZero,
-		       std::vector<uint> & t_indexNonZero)   
+		       double t_dosage_zerod_mac_cutoff, 
+		       double & t_mac,
+		       std::vector<uint> & t_index_zero,
+		       std::vector<uint> & t_index_non_zero)   
 {
   bool flip = false;
-  t_indexNonZero.clear();
-  t_indexZero.clear();
-  int nMissing = t_indexForMissing.size();
-  uint dosagesSize = t_GVec.size();
-  double imputeG = 0;
-  if(t_altFreq > 0.5){
+  t_index_non_zero.clear();
+  t_index_zero.clear();
+  int n_missing = t_index_for_missing.size();
+  uint dosages_size = t_g_vec.size();
+  double impute_g = 0;
+  if(t_alt_freq > 0.5){
     flip = true;
-    t_GVec = 2 - t_GVec;
-    t_altFreq = 1 - t_altFreq; 
+    t_g_vec = 2 - t_g_vec;
+    t_alt_freq = 1 - t_alt_freq; 
   }
 
-if(nMissing > 0){
+if(n_missing > 0){
 
-switch(string_to_case.at(t_impute_method)) {
+switch(STRING_TO_CASE.at(t_impute_method)) {
   case 1:
-    imputeG = std::round(2 * t_altFreq);
+    impute_g = std::round(2 * t_alt_freq);
     //std::cout << "t_impute_method " << t_impute_method << std::endl;
     break;
   case 2:
-    imputeG = 2 * t_altFreq;
+    impute_g = 2 * t_alt_freq;
     //std::cout << "t_impute_method " << t_impute_method << std::endl;
     break;
   case 3:
-    imputeG = 0;
+    impute_g = 0;
     //std::cout << "t_impute_method " << t_impute_method << std::endl;
     break;
 }
 
 
-  for(int i = 0; i < nMissing; i++){
-    uint32_t j = t_indexForMissing.at(i);
-    t_GVec.at(j) = imputeG;
+  for(int i = 0; i < n_missing; i++){
+    uint32_t j = t_index_for_missing.at(i);
+    t_g_vec.at(j) = impute_g;
   }
 
- t_MAC = t_MAC + imputeG * nMissing;
+ t_mac = t_mac + impute_g * n_missing;
 
 }
 
   
   if(t_dosage_zerod_cutoff > 0){ 
-    if(t_MAC <= t_dosage_zerod_MAC_cutoff){
-      t_GVec.clean(t_dosage_zerod_cutoff);
+    if(t_mac <= t_dosage_zerod_mac_cutoff){
+      t_g_vec.clean(t_dosage_zerod_cutoff);
     }	  
   } 
 
   //if(nMissing > 0 || t_dosage_zerod_cutoff > 0){
-     t_altCount = arma::sum(t_GVec);
-     t_altFreq = t_altCount / (2*dosagesSize);
+     t_alt_count = arma::sum(t_g_vec);
+     t_alt_freq = t_alt_count / (2*dosages_size);
      if(flip){
-	t_altFreq = 1 - t_altFreq;
-        t_altCount = 2*dosagesSize - t_altCount;	
+	t_alt_freq = 1 - t_alt_freq;
+        t_alt_count = 2*dosages_size - t_alt_count;	
 	//t_altCount = 2 * t_altFreq * dosagesSize;
      }	     
   //}
 
- for(unsigned int i = 0; i < dosagesSize; i++){
- 	if(t_GVec(i) == 0){   
- 		t_indexZero.push_back(i);
+ for(unsigned int i = 0; i < dosages_size; i++){
+ 	if(t_g_vec(i) == 0){   
+ 		t_index_zero.push_back(i);
 	}else{
-		t_indexNonZero.push_back(i);
+		t_index_non_zero.push_back(i);
 	}	
  }
 
@@ -137,13 +137,13 @@ switch(string_to_case.at(t_impute_method)) {
 }
 
 
-double getInnerProd(arma::mat& x1Mat, arma::mat& x2Mat)
+double get_inner_prod(arma::mat& t_x1_mat, arma::mat& t_x2_mat)
 {
-  double innerProd = arma::accu(x1Mat % x2Mat);
-  return(innerProd);
+  double inner_prod = arma::accu(t_x1_mat % t_x2_mat);
+  return(inner_prod);
 }
 
-arma::vec getTime(){
+arma::vec get_time(){
   arma::vec Time(2, arma::fill::zeros);
   struct timeval time;
   Time(0) = 0;
@@ -153,28 +153,28 @@ arma::vec getTime(){
   return Time;
 }
 
-void printTime(arma::vec t1, arma::vec t2, std::string message){
-  double wallTime = t2(0) - t1(0);
-  double cpuTime = t2(1) - t1(1);
-  if(wallTime < 60){
+void print_time(arma::vec t_t1, arma::vec t_t2, std::string t_message){
+  double wall_time = t_t2(0) - t_t1(0);
+  double cpu_time = t_t2(1) - t_t1(1);
+  if(wall_time < 60){
     Rprintf ("It took %f seconds (%f CPU seconds) to %s.\n",
-             wallTime, cpuTime, message.c_str());
-  }else if(wallTime < 3600){
+             wall_time, cpu_time, t_message.c_str());
+  }else if(wall_time < 3600){
     Rprintf ("It took %f minutes (%f CPU minutes) to %s.\n",
-             wallTime/60, cpuTime/60, message.c_str());
+             wall_time/60, cpu_time/60, t_message.c_str());
   }else{
     Rprintf ("It took %f hours (%f CPU hours) to %s.\n",
-             wallTime/3600, cpuTime/3600, message.c_str());
+             wall_time/3600, cpu_time/3600, t_message.c_str());
   }
 }
 
-double getinvStd(double t_freq)
+double get_inv_std(double t_freq)
 {
-  double Std = sqrt(2 * t_freq * (1-t_freq));
-  if(Std == 0)
+  double std = sqrt(2 * t_freq * (1-t_freq));
+  if(std == 0)
     return 0;
   else
-    return 1/Std;
+    return 1/std;
 }
 
 // [[Rcpp::export]]
@@ -200,21 +200,21 @@ double add_logp(double p1, double p2)
         return(result);
 }
 
-double calculatePearsonCorrelation(arma::vec& x, arma::vec& y) {
+double calculate_pearson_correlation(arma::vec& t_x, arma::vec& t_y) {
     // Ensure vectors have the same size
-    if (x.n_elem != y.n_elem) {
+    if (t_x.n_elem != t_y.n_elem) {
         throw std::invalid_argument("Vectors must have the same size");
     }
 
     // Calculate means
-    double mean_x = arma::mean(x);
-    double mean_y = arma::mean(y);
+    double mean_x = arma::mean(t_x);
+    double mean_y = arma::mean(t_y);
 
     // Calculate covariance
-    double covariance = arma::dot(x - mean_x, y - mean_y) / (x.n_elem - 1);
+    double covariance = arma::dot(t_x - mean_x, t_y - mean_y) / (t_x.n_elem - 1);
     // Calculate standard deviations
-    double stddev_x = arma::stddev(x);
-    double stddev_y = arma::stddev(y);
+    double stddev_x = arma::stddev(t_x);
+    double stddev_y = arma::stddev(t_y);
     std::cout << "covariance " << covariance << std::endl;
     std::cout << "stddev_x " << stddev_x << std::endl;
     std::cout << "stddev_y " << stddev_y << std::endl;
@@ -226,37 +226,37 @@ double calculatePearsonCorrelation(arma::vec& x, arma::vec& y) {
 std::ofstream & OutfileSet::open(const std::string & t_file, bool t_append){
   add_closed(t_file);
   if(t_append){
-    streams.back().open(t_file.c_str(), std::ofstream::out | std::ofstream::app);
+    m_streams.back().open(t_file.c_str(), std::ofstream::out | std::ofstream::app);
   }else{
-    streams.back().open(t_file.c_str());
+    m_streams.back().open(t_file.c_str());
   }
-  return streams.back();
+  return m_streams.back();
 }
 
 void OutfileSet::add_closed(const std::string & t_file){
-  streams.emplace_back();
-  names.push_back(t_file);
+  m_streams.emplace_back();
+  m_names.push_back(t_file);
 }
 
 void OutfileSet::flush(){
-  for(unsigned int i = 0; i < streams.size(); i++){
-    if(streams.at(i).is_open() && streams.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + names.at(i));
+  for(unsigned int i = 0; i < m_streams.size(); i++){
+    if(m_streams.at(i).is_open() && m_streams.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + m_names.at(i));
   }
 }
 
 std::string OutfileSet::close(){
   std::string failed;
-  for(unsigned int i = 0; i < streams.size(); i++){
-    if(streams.at(i).is_open()){
-      streams.at(i).flush();
-      streams.at(i).close();
+  for(unsigned int i = 0; i < m_streams.size(); i++){
+    if(m_streams.at(i).is_open()){
+      m_streams.at(i).flush();
+      m_streams.at(i).close();
     }
-    if(streams.at(i).fail() && failed.empty()){
-      failed = names.at(i);
+    if(m_streams.at(i).fail() && failed.empty()){
+      failed = m_names.at(i);
     }
   }
-  streams.clear();
-  names.clear();
+  m_streams.clear();
+  m_names.clear();
   return failed;
 }
 
