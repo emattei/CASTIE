@@ -69,6 +69,8 @@ struct OutfileSet {
   std::ofstream & open(const std::string & t_file, bool t_append);
   // Records a stream that stays closed, so indices still line up by trait.
   void add_closed(const std::string & t_file);
+  // Flushes the open streams; raises an R error naming the first whose flush fails.
+  void flush();
   // Flushes, closes and clears the streams; returns the first file whose write, flush or close failed, else "".
   std::string close();
 };

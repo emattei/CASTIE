@@ -238,6 +238,12 @@ void OutfileSet::add_closed(const std::string & t_file){
   names.push_back(t_file);
 }
 
+void OutfileSet::flush(){
+  for(unsigned int i = 0; i < streams.size(); i++){
+    if(streams.at(i).is_open() && streams.at(i).flush().fail()) Rcpp::stop("Could not write the output file " + names.at(i));
+  }
+}
+
 std::string OutfileSet::close(){
   std::string failed;
   for(unsigned int i = 0; i < streams.size(); i++){
