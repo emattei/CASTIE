@@ -4513,6 +4513,72 @@ void flush_region_outfiles(){
 }
 
 
+// one row's columns, up to the trait's last: marker annotations at t_anno, statistics at t_k
+static void write_single_row(std::ofstream & t_out, unsigned int t_anno, unsigned int t_k, const std::string & t_trait,
+                        bool t_is_imputation, bool t_is_condition, bool t_is_more_output,
+                        std::vector<std::string> & t_chr_vec,
+                        std::vector<std::string> & t_pos_vec,
+                        std::vector<std::string> & t_marker_vec,
+                        std::vector<std::string> & t_ref_vec,
+                        std::vector<std::string> & t_alt_vec,
+                        std::vector<double> & t_alt_counts_vec,
+                        std::vector<double> & t_alt_freq_vec,
+                        std::vector<double> & t_imputation_info_vec,
+                        std::vector<double> & t_missing_rate_vec,
+                        std::vector<double> & t_beta_vec,
+                        std::vector<double> & t_se_beta_vec,
+                        std::vector<double> & t_tstat_vec,
+                        std::vector<double> & t_var_t_vec,
+                        std::vector<double> & t_pval_vec,
+                        std::vector<double> & t_pval_na_vec,
+                        std::vector<bool>  & t_is_spa_converge_vec,
+                        std::vector<double> & t_beta_c_vec,
+                        std::vector<double> & t_se_beta_c_vec,
+                        std::vector<double> & t_tstat_c_vec,
+                        std::vector<double> & t_var_t_c_vec,
+                        std::vector<double> & t_pval_c_vec,
+                        std::vector<double> & t_pval_na_c_vec,
+                        std::vector<double> & t_af_case_vec,
+                        std::vector<double> & t_af_ctrl_vec,
+                        std::vector<uint32_t> & t_n_case_vec,
+                        std::vector<uint32_t> & t_n_ctrl_vec,
+                        std::vector<double>  & t_n_case_hom_vec,
+                        std::vector<double>  & t_n_ctrl_het_vec,
+                        std::vector<double>  & t_n_case_het_vec,
+                        std::vector<double>  & t_n_ctrl_hom_vec,
+                        std::vector<uint32_t> & t_n_vec){
+        t_out << t_chr_vec.at(t_anno) << "\t" << t_pos_vec.at(t_anno) << "\t" << t_marker_vec.at(t_anno) << "\t";
+        t_out << t_ref_vec.at(t_anno) << "\t" << t_alt_vec.at(t_anno) << "\t";
+        t_out << t_alt_counts_vec.at(t_anno) << "\t" << t_alt_freq_vec.at(t_anno) << "\t";
+        if(t_is_imputation){
+                t_out << t_imputation_info_vec.at(t_anno) << "\t";
+        }else{
+                t_out << t_missing_rate_vec.at(t_anno) << "\t";
+        }
+        t_out << t_beta_vec.at(t_k) << "\t" << t_se_beta_vec.at(t_k) << "\t" << t_tstat_vec.at(t_k) << "\t";
+        t_out << t_var_t_vec.at(t_k) << "\t" << t_pval_vec.at(t_k) << "\t";
+        if(t_trait == "binary" || t_trait == "count"){
+                t_out << t_pval_na_vec.at(t_k) << "\t" << std::boolalpha << t_is_spa_converge_vec.at(t_k) << "\t";
+        }
+        if(t_is_condition){
+                t_out << t_beta_c_vec.at(t_k) << "\t" << t_se_beta_c_vec.at(t_k) << "\t" << t_tstat_c_vec.at(t_k) << "\t";
+                t_out << t_var_t_c_vec.at(t_k) << "\t" << t_pval_c_vec.at(t_k) << "\t";
+                if(t_trait == "binary" || t_trait == "count"){
+                        t_out << t_pval_na_c_vec.at(t_k) << "\t";
+                }
+        }
+        if(t_trait == "binary"){
+                t_out << t_af_case_vec.at(t_k) << "\t" << t_af_ctrl_vec.at(t_k) << "\t";
+                t_out << t_n_case_vec.at(t_k) << "\t" << t_n_ctrl_vec.at(t_k);
+                if(t_is_more_output){
+                        t_out << "\t" << t_n_case_hom_vec.at(t_k) << "\t" << t_n_case_het_vec.at(t_k);
+                        t_out << "\t" << t_n_ctrl_hom_vec.at(t_k) << "\t" << t_n_ctrl_het_vec.at(t_k);
+                }
+        }else if(t_trait == "quantitative" || t_trait == "count" || t_trait == "count_nb"){
+                t_out << t_n_vec.at(t_k);
+        }
+}
+
 void write_outfile_single(bool t_is_more_output,
 			bool t_is_imputation,
 			bool t_is_condition,
@@ -4577,88 +4643,12 @@ void write_outfile_single(bool t_is_more_output,
                 numtest = numtest + 1;
 		//OutFile_single << std::to_string(i);
 		//OutFile_single << "\t";
-                out_file_single << t_chr_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_pos_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_marker_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_ref_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_alt_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_alt_counts_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_alt_freq_vec.at(k);
-                out_file_single << "\t";
-
-                if(t_is_imputation){
-                        out_file_single << t_imputation_info_vec.at(k);
-                        out_file_single << "\t";
-                }else{
-                        out_file_single << t_missing_rate_vec.at(k);
-                        out_file_single << "\t";
-
-                }
-                out_file_single << t_beta_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_se_beta_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_tstat_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_var_t_vec.at(k);
-                out_file_single << "\t";
-                out_file_single << t_pval_vec.at(k);
-                out_file_single << "\t";
-
-                if(t_trait_type.at(t_itt) == "binary" || t_trait_type.at(t_itt) == "count"){
-                        out_file_single << t_pval_na_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << std::boolalpha << t_is_spa_converge_vec.at(k);
-                        out_file_single << "\t";
-                }
-                if(t_is_condition){
-                        out_file_single << t_beta_c_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_se_beta_c_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_tstat_c_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_var_t_c_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_pval_c_vec.at(k);
-                        out_file_single << "\t";
-			if(t_trait_type.at(t_itt) == "binary" || t_trait_type.at(t_itt) == "count"){	
-                        	out_file_single << t_pval_na_c_vec.at(k);
-                        	out_file_single << "\t";
-			}	
-                }
-                if(t_trait_type.at(t_itt) == "binary"){
-                        out_file_single << t_af_case_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_af_ctrl_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_n_case_vec.at(k);
-                        out_file_single << "\t";
-                        out_file_single << t_n_ctrl_vec.at(k);
-
-                        if(t_is_more_output){
-                                out_file_single << "\t";
-                                out_file_single << t_n_case_hom_vec.at(k);
-                                out_file_single << "\t";
-                                out_file_single << t_n_case_het_vec.at(k);
-                                out_file_single << "\t";
-                                out_file_single << t_n_ctrl_hom_vec.at(k);
-                                out_file_single << "\t";
-                                out_file_single << t_n_ctrl_het_vec.at(k);
-                        }
-                        //OutFile_single << "\n";
-                }else if(t_trait_type.at(t_itt) == "quantitative" || t_trait_type.at(t_itt) == "count" || t_trait_type.at(t_itt) == "count_nb"){
-                        out_file_single << t_n_vec.at(k);
-                        //OutFile_single << "\n";
-
-                }
-
+                write_single_row(out_file_single, k, k, t_trait_type.at(t_itt), t_is_imputation, t_is_condition, t_is_more_output,
+                        t_chr_vec, t_pos_vec, t_marker_vec, t_ref_vec, t_alt_vec, t_alt_counts_vec, t_alt_freq_vec,
+                        t_imputation_info_vec, t_missing_rate_vec, t_beta_vec, t_se_beta_vec, t_tstat_vec, t_var_t_vec, t_pval_vec,
+                        t_pval_na_vec, t_is_spa_converge_vec, t_beta_c_vec, t_se_beta_c_vec, t_tstat_c_vec, t_var_t_c_vec,
+                        t_pval_c_vec, t_pval_na_c_vec, t_af_case_vec, t_af_ctrl_vec, t_n_case_vec, t_n_ctrl_vec,
+                        t_n_case_hom_vec, t_n_ctrl_het_vec, t_n_case_het_vec, t_n_ctrl_hom_vec, t_n_vec);
 
 		if(t_is_gby_e){
 
@@ -4875,89 +4865,13 @@ int write_outfile_single_in_group(bool t_is_more_output,
 		if(t_chr_vec.at(j) == "UR"){
                         num_of_ur = num_of_ur + 1;
                 }
-                t_out_file_single_in_group << t_chr_vec.at(j);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_pos_vec.at(j);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_marker_vec.at(j);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_ref_vec.at(j);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_alt_vec.at(j);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_alt_counts_vec.at(j);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_alt_freq_vec.at(j);
-                t_out_file_single_in_group << "\t";
-
-                if(t_is_imputation){
-                        t_out_file_single_in_group << t_imputation_info_vec.at(j);
-                        t_out_file_single_in_group << "\t";
-                }else{
-                        t_out_file_single_in_group << t_missing_rate_vec.at(j);
-                        t_out_file_single_in_group << "\t";
-
-                }
-                t_out_file_single_in_group << t_beta_vec.at(k);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_se_beta_vec.at(k);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_tstat_vec.at(k);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_var_t_vec.at(k);
-                t_out_file_single_in_group << "\t";
-                t_out_file_single_in_group << t_pval_vec.at(k);
-                t_out_file_single_in_group << "\t";
-	//std::cout << "k c " << k << std::endl;
-
-                if(t_trait_type.at(t_itt) == "binary" || t_trait_type.at(t_itt) == "count"){
-                        t_out_file_single_in_group << t_pval_na_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << std::boolalpha << t_is_spa_converge_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                }
-	//std::cout << "k b " << k << std::endl;
-                if(t_is_condition){
-                        t_out_file_single_in_group << t_beta_c_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_se_beta_c_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_tstat_c_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_var_t_c_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_pval_c_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-			if(t_trait_type.at(t_itt) == "binary" || t_trait_type.at(t_itt) == "count"){
-                        	t_out_file_single_in_group << t_pval_na_c_vec.at(k);
-                        	t_out_file_single_in_group << "\t";
-			}
-                }
-                if(t_trait_type.at(t_itt) == "binary"){
-                        t_out_file_single_in_group << t_af_case_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_af_ctrl_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_n_case_vec.at(k);
-                        t_out_file_single_in_group << "\t";
-                        t_out_file_single_in_group << t_n_ctrl_vec.at(k);
-
-                        if(t_is_more_output){
-                                t_out_file_single_in_group << "\t";
-                                t_out_file_single_in_group << t_n_case_hom_vec.at(k);
-                                t_out_file_single_in_group << "\t";
-                                t_out_file_single_in_group << t_n_case_het_vec.at(k);
-                                t_out_file_single_in_group << "\t";
-                                t_out_file_single_in_group << t_n_ctrl_hom_vec.at(k);
-                                t_out_file_single_in_group << "\t";
-                                t_out_file_single_in_group << t_n_ctrl_het_vec.at(k);
-                        }
-                        t_out_file_single_in_group << "\n";
-                }else if(t_trait_type.at(t_itt) == "quantitative" || t_trait_type.at(t_itt) == "count"){
-                        t_out_file_single_in_group << t_n_vec.at(k);
-                        t_out_file_single_in_group << "\n";
-
-                }
+                write_single_row(t_out_file_single_in_group, j, k, t_trait_type.at(t_itt), t_is_imputation, t_is_condition,
+                        t_is_more_output, t_chr_vec, t_pos_vec, t_marker_vec, t_ref_vec, t_alt_vec, t_alt_counts_vec, t_alt_freq_vec,
+                        t_imputation_info_vec, t_missing_rate_vec, t_beta_vec, t_se_beta_vec, t_tstat_vec, t_var_t_vec, t_pval_vec,
+                        t_pval_na_vec, t_is_spa_converge_vec, t_beta_c_vec, t_se_beta_c_vec, t_tstat_c_vec, t_var_t_c_vec,
+                        t_pval_c_vec, t_pval_na_c_vec, t_af_case_vec, t_af_ctrl_vec, t_n_case_vec, t_n_ctrl_vec,
+                        t_n_case_hom_vec, t_n_ctrl_het_vec, t_n_case_het_vec, t_n_ctrl_hom_vec, t_n_vec);
+                t_out_file_single_in_group << "\n";
         }
   }
   return(num_of_ur);
