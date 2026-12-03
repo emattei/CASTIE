@@ -1,8 +1,8 @@
 # Valid-input baseline (ticket 01)
 
 Reference outputs from fork `main` at **2cb4775f55b20d363d15b96e3cb449b4ce0a539f** (merge of #23), built and
-run natively (osx-arm64) in CASTIE's pixi environment, except `traits/` (ticket 25), whose `ref` is from
-the ticket 32 merge (#52), which added the Firth case; 2cb4775 also misreads its conditional run (see that case). Every later
+run natively (osx-arm64) in CASTIE's pixi environment, except `traits/` (ticket 25), whose `ref` is built
+from the ticket 32 merge (#52), which added the Firth case (#53 added `count_nb` and no package code); 2cb4775 also misreads its conditional run (see that case). Every later
 ticket in this feature checks that valid inputs still give these outputs.
 
 The scripts live in `tools/baseline/`; inputs, `ref`s, builds and outputs live beside them in a git-ignored working
@@ -143,7 +143,7 @@ drawn as NB(size 2) with a donor effect (seed 31). Step 1 and step 2 settings ar
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
 | `count_condition` (+ `.index`) | 2 | count, `--condition=rs10` | conditional; `BETA_c` … `p.value.NA_c` columns, all 200 rows non-NA, and rs10 (tut's top marker, p = 2.2e-5) conditioned on itself has `p.value_c = 1`. rs10's own `Tstat_c`, `var_c` and `SE_c` are rounding noise (about 1e-14, so `SE_c` about 3e6): a DIFF only there is not a regression |
 | `count_nb.varianceRatio.txt` | 1 | `count_nb` (`gene_1_nb`), covariates `X1,X2`, no dynamic covariates | NB null model; the theta loop converges at 2.26 (`fam$theta` in the log). The `.rda` is deleted after step 2: it keeps the fit's frame, timings included (ticket 37) |
-| `count_nb` (+ `.index`) | 2 | count_nb | marker; header as quantitative (no `p.value.NA`, `Is.SPA`) |
+| `count_nb` (+ `.index`) | 2 | count_nb | marker; no `p.value.NA` or `Is.SPA` (the NB model is saved as `quantitative`) and no GxE columns (no dynamic covariates) |
 
 `traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output from
 before ticket 30, so it still lists binary step 2.
@@ -154,7 +154,7 @@ read the next marker on instead of seeking back to marker 0. 59a96e4 (#35, ticke
 `59a96e4^` the row is rs11's, at 59a96e4 it is rs1's and matches `tut/ref`. The other 9 files are identical at
 2cb4775 and 586109e. The ref was rebuilt at the ticket 30 fix to add binary step 2 (`binary`, `binary.index`); the
 other 10 files are byte-identical to the 586109e ref. It was rebuilt again at the ticket 32 fix (#52) to add
-`binary_firth`, and at the ticket 31 fix (#53) to add `count_nb`; each time the older files are byte-identical.
+`binary_firth`, and at the ticket 31 baseline (#53) to add `count_nb`; each time the older files are byte-identical.
 
 ### chr22 (`chr22/`)
 
@@ -166,7 +166,7 @@ also reads its GRM set.
 
 - **Marker**: reached by every tutorial format.
 - **Region (group test)**: reached by one tutorial run (PLINK, a single `lof` group, `--is_single_in_groupTest=TRUE`).
-- **Trait types**: `count` everywhere in `tut/` and `chr22/`; `traits/` adds a `quantitative` step 1 and step 2
+- **Trait types**: `count` everywhere in `tut/` and `chr22/`; `traits/` adds a `quantitative` step 1 and step 2,
   a `binary` step 1 and step 2 (marker), and a `count_nb` step 1 and step 2 (marker, no dynamic covariates).
   Binary region tests and `count_nb` with dynamic covariates are **gaps** (below).
 - **Conditional analysis** (`--condition`): reached by `traits/count_condition` (PLINK, marker, one conditioning
@@ -201,11 +201,11 @@ also reads its GRM set.
 ## Determinism
 
 Each case has been run more than once natively, and `compare.sh` found **no difference**. That includes the
-null-model `.rda` files and the variance-ratio files, byte for byte.
+null-model `.rda` files (except `count_nb.rda`, deleted after step 2) and the variance-ratio files, byte for byte.
 
 - Tutorial: 13 files.
 - traits: 17 files (3 `.rda`, 4 variance ratios, 5 step 2 outputs and their indexes), run twice at the ticket 31
-  fix; the 14 older files also twice at the ticket 32 fix, the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
+  baseline; the 14 older files also twice at the ticket 32 fix, the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
 - chr22: 111 files (22 `.rda`, 22 variance ratios, 22 step 1 reports, 44 step 2 outputs and indexes, `results`).
 
 The only fields that differ between runs are the ones `compare.sh` removes or skips: the `Date` line in step 1

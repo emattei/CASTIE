@@ -6,10 +6,11 @@ set -uo pipefail
 T=$(cd "$(dirname "$0")" && pwd); B=$T/..; D=$B/tut/data; o=$1
 [[ $o == ref && -z ${REBASE:-} ]] && { echo "ref is the baseline: set REBASE=1 to overwrite it"; exit 1; }
 cd "$T" && rm -rf "$o" && mkdir -p "$o"
-s1() { local trait=$1 col=$2; shift 2; local data=("$@")  # optional args replace the phenotype file and covariates
-  (( $# )) || data=(--phenoFile=data/phenotypes.tsv --covarColList=X1,X2,pf1,pf2 --sampleCovarColList=X1,X2 --dynamicCovarColList=pf1,pf2)
+s1() { local trait=$1 col=$2; shift 2; local pheno=("$@")  # optional args replace the phenotype file and covariates
+  (( $# )) || pheno=(--phenoFile=data/phenotypes.tsv --covarColList=X1,X2,pf1,pf2 --sampleCovarColList=X1,X2
+    --dynamicCovarColList=pf1,pf2)
   "$B/castie_dev.sh" run "$T" step1_fitNULLGLMM_qtl.R \
-  --useSparseGRMtoFitNULL=FALSE --useGRMtoFitNULL=FALSE "${data[@]}" --phenoCol="$col" --sampleIDColinphenoFile=IND_ID \
+  --useSparseGRMtoFitNULL=FALSE --useGRMtoFitNULL=FALSE "${pheno[@]}" --phenoCol="$col" --sampleIDColinphenoFile=IND_ID \
   --traitType="$trait" --outputPrefix="$o/$trait" --skipVarianceRatioEstimation=FALSE --isRemoveZerosinPheno=FALSE \
   --isCovariateOffset=FALSE --isCovariateTransform=TRUE --skipModelFitting=FALSE --tol=0.00001 \
   --plinkFile="$D/grm_variants" --IsOverwriteVarianceRatioFile=TRUE > "$o/step1_$trait.log" 2>&1
