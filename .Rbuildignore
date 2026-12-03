@@ -2,4 +2,5 @@ thirdParty/cget
 ^\.github$
 ^docker$
 ^tutorial$
+^tools$
 ^pixi\.toml$
