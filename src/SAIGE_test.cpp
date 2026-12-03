@@ -136,7 +136,7 @@ m_is_gxe = t_is_gxe;
     }	    
     //m_p = t_X.nrow();
 
-    if(m_trait_type == "binary"){
+    if(m_trait_type_vec.at(0) == "binary"){  // m_trait_type is set per trait later, by assign_for_itrait
       //if(m_isOutputAFinCaseCtrl){
       if(m_y_mt.n_cols == 1){
         m_case_indices = arma::find(m_y_mt.col(0) == 1);

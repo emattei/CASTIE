@@ -790,6 +790,8 @@ double g_mac_cutoff_for_er;
 
 arma::uvec g_dup_sample_index;
 int g_n_unique = 0;
+// one dosage per cell: with repeated measures the genotype vector holds one per donor, the case indices count cells
+static arma::vec cell_dosage(const arma::vec & t_g){ return g_n_unique > 0 ? arma::vec(t_g.elem(g_dup_sample_index)) : t_g; }
 
 //std::ofstream OutFile;
 //std::ofstream OutFile_singleInGroup;
@@ -1418,8 +1420,9 @@ void mainMarkerInCPP(
        if(t_traitType.size() > 1){
                g_saige_obj->assign_for_itrait_binaryindices(i_mt);
 	  }
-      arma::vec dosage_case = t_g_vec.elem(g_saige_obj->m_case_indices);
-      arma::vec dosage_ctrl = t_g_vec.elem(g_saige_obj->m_ctrl_indices);
+      arma::vec g_cell = cell_dosage(t_g_vec);
+      arma::vec dosage_case = g_cell.elem(g_saige_obj->m_case_indices);
+      arma::vec dosage_ctrl = g_cell.elem(g_saige_obj->m_ctrl_indices);
       af_case = arma::mean(dosage_case) /2;
       af_ctrl = arma::mean(dosage_ctrl) /2;
       n_case = dosage_case.n_elem;
