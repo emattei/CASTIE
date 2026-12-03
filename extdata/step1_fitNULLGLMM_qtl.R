@@ -178,6 +178,8 @@ if (is.na(opt$smwCacheMemLimitMB)) opt$smwCacheMemLimitMB <- NULL
 ## Unsupported options: stop before any fit
 if (!isFALSE(opt$isLowMemLOCO)) stop("--isLowMemLOCO=TRUE is not supported; use --isLowMemLOCO=FALSE")
 if (!isTRUE(opt$initialSubSampleProp >= 1)) stop("--initialSubSampleProp below 1 is not supported; use the default, 1")
+if (opt$traitType == "count_nb" && opt$dynamicCovarColList != "")
+  stop("--traitType=count_nb does not support --dynamicCovarColList; drop --dynamicCovarColList")
 
 ## Load CASTIE with optional library path
 if(opt$library != ""){
