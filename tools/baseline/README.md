@@ -2,7 +2,7 @@
 
 Reference outputs from fork `main` at **2cb4775f55b20d363d15b96e3cb449b4ce0a539f** (merge of #23), built and
 run natively (osx-arm64) in CASTIE's pixi environment, except `traits/` (ticket 25), whose `ref` is from
-**586109e4e5c9b3f8b2b7bf0dd636f1c51c1975cf** because 2cb4775 misreads its conditional run (see that case). Every later
+the ticket 30 merge (PRNUM), which added binary step 2; 2cb4775 also misreads its conditional run (see that case). Every later
 ticket in this feature checks that valid inputs still give these outputs.
 
 The scripts live in `tools/baseline/`; inputs, `ref`s, builds and outputs live beside them in a git-ignored working
@@ -88,7 +88,7 @@ Its header names both commits, each on `main`.
   reports drop their `Date` line and mask the run directory name. The step12 `results` file drops its seconds
   column.
 - **Rebuild the baseline** (only on purpose): `castie_dev.sh install 2cb4775`, then
-  `REBASE=1 tut/run.sh ref` (and `chr22/run.sh` likewise); for `traits/`, `castie_dev.sh install 586109e` then
+  `REBASE=1 tut/run.sh ref` (and `chr22/run.sh` likewise); for `traits/`, `castie_dev.sh install` the ticket 30 merge then
   `REBASE=1 traits/run.sh ref`.
 
 ## Cases
@@ -135,18 +135,20 @@ The tutorial PLINK genotypes (`tut/data`) with phenotypes derived from the tutor
 | Output | Step | Trait | Path, and how the output shows it |
 |---|---|---|---|
 | `binary.rda`, `binary.varianceRatio.txt` | 1 | `binary` (`gene_1_bin`) | binary null model; the log prints `traitType "binary"` |
+| `binary` (+ `.index`) | 2 | binary | marker; `AF_case`, `AF_ctrl`, `N_case` (125) and `N_ctrl` (75) columns, over cells |
 | `quantitative.rda`, `.varianceRatio.txt` | 1 | `quantitative` (`gene_1_q`) | quantitative null model |
 | `quantitative` (+ `.index`) | 2 | quantitative | marker; the header has no `p.value.NA` or `Is.SPA` column (count has both) |
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
 | `count_condition` (+ `.index`) | 2 | count, `--condition=rs10` | conditional; `BETA_c` … `p.value.NA_c` columns, all 200 rows non-NA, and rs10 (tut's top marker, p = 2.2e-5) conditioned on itself has `p.value_c = 1`. rs10's own `Tstat_c`, `var_c` and `SE_c` are rounding noise (about 1e-14, so `SE_c` about 3e6): a DIFF only there is not a regression |
 
-`traits/gaps.sh <name>` runs the three cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output.
+`traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output.
 
-**Why the `ref` is from 586109e.** At 2cb4775 the conditional run's first row, rs1, carries rs11's genotypes
+**Why the `ref` is not from 2cb4775.** At 2cb4775 the conditional run's first row, rs1, carries rs11's genotypes
 (AC 61, AF 0.7625 instead of 72, 0.9). Step 2 reads the conditioning marker rs10 first, and the PLINK reader then
 read the next marker on instead of seeking back to marker 0. 59a96e4 (#35, ticket 19) fixes it: built at
 `59a96e4^` the row is rs11's, at 59a96e4 it is rs1's and matches `tut/ref`. The other 9 files are identical at
-2cb4775 and 586109e.
+2cb4775 and 586109e. The ref was rebuilt at the ticket 30 fix to add binary step 2 (`binary`, `binary.index`); the
+other 10 files are byte-identical to the 586109e ref.
 
 ### chr22 (`chr22/`)
 
@@ -159,7 +161,7 @@ also reads its GRM set.
 - **Marker**: reached by every tutorial format.
 - **Region (group test)**: reached by one tutorial run (PLINK, a single `lof` group, `--is_single_in_groupTest=TRUE`).
 - **Trait types**: `count` everywhere in `tut/` and `chr22/`; `traits/` adds a `quantitative` step 1 and step 2
-  and a `binary` step 1. Binary step 2 and `count_nb` are **gaps** (below).
+  and a `binary` step 1 and step 2 (marker). Binary region tests and `count_nb` are **gaps** (below).
 - **Conditional analysis** (`--condition`): reached by `traits/count_condition` (PLINK, marker, one conditioning
   marker).
 - **Firth correction**: **gap**. It cannot fire (below).
@@ -169,17 +171,16 @@ also reads its GRM set.
 ## Gaps (what this baseline does not cover)
 
 - **LD matrix**: not reachable from step 2 (see above).
-- **Binary step 2**: fails on the tutorial's repeated-measures design (`traits/gaps.sh`: `invalid type (NULL) for
-  variable 'modglmm$X'`). `ReadModel` sets `modglmm$X <- NULL` when donors repeat (R/readInGLMM.R:120), then
-  builds `SKAT_Null_Model(modglmm$y ~ modglmm$X - 1)` for binary traits (line 134). A one-cell-per-donor binary
-  phenotype is no way round it: its step 1 writes an empty variance-ratio file ("Fit failed: argument is not a
-  matrix"; a one-off probe on 586109e, not kept). The repeated-measures failure is the same at 2cb4775 and 586109e. Ticket 30.
+- **Binary region test**: fails on repeated measures at the first marker (`dot(): objects must have the same number
+  of elements`): the region code mixes per-donor and per-cell vectors. Ticket 35.
+- **Binary step 1 with one cell per donor**: writes an empty variance-ratio file ("Fit failed: argument is not a
+  matrix"; a one-off probe on 586109e, not kept).
 - **`count_nb`**: step 1 segfaults in `getAIScore_multiV` (from `glmmkin.ai_PCG_Rcpp_multiV_NB`'s Gaussian start)
   with the tutorial's sample and dynamic covariates, at 2cb4775 and 586109e. Without them (a one-off probe on 586109e, not kept) it
   does not crash but loops: stopped after 10 min and 700 MB of log. Ticket 31.
 - **Firth correction**: cannot fire. `--is_Firth_beta` reaches `ReadModel` and the C++ object, but
   `get_marker_pval` sets `t_is_firth = false` (src/SAIGE_test.cpp:640) and nothing sets it true;
-  `SAIGEClass::fast_logistf_fit_simple` has no caller. A Firth run also needs binary step 2, which fails. Ticket 32.
+  `SAIGEClass::fast_logistf_fit_simple` has no caller. Ticket 32.
 - **Conditioning**: one marker, PLINK, marker test only; not region tests or `--weights_for_condition`.
 - **Step 1 genotype formats**: step 1 reads PLINK only (`--plinkFile`/`--bedFile`), so VCF and BGEN are step 2
   cases only. All formats share one null model.
@@ -197,8 +198,8 @@ Each case has been run more than once natively, and `compare.sh` found **no diff
 null-model `.rda` files and the variance-ratio files, byte for byte.
 
 - Tutorial: 13 files.
-- traits: 10 files (3 `.rda`, 3 variance ratios, 2 step 2 outputs and their indexes), run twice at 2cb4775 and
-  twice at 586109e.
+- traits: 12 files (3 `.rda`, 3 variance ratios, 3 step 2 outputs and their indexes), run twice at the ticket 30
+  fix; the 10 older files also twice at 2cb4775 and at 586109e.
 - chr22: 111 files (22 `.rda`, 22 variance ratios, 22 step 1 reports, 44 step 2 outputs and indexes, `results`).
 
 The only fields that differ between runs are the ones `compare.sh` removes or skips: the `Date` line in step 1
