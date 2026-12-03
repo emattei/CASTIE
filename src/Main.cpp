@@ -2774,8 +2774,8 @@ Rcpp::List mainRegionInCPP(
        if(t_traitType.size() > 1){
         g_saige_obj->assign_for_itrait_binaryindices(i_mt);
        }	
-        dosage_case = cell_dosage(g_vec).elem(g_saige_obj->m_case_indices);
-        dosage_ctrl = cell_dosage(g_vec).elem(g_saige_obj->m_ctrl_indices);
+        dosage_case = g_vec.elem(g_saige_obj->m_case_indices);
+        dosage_ctrl = g_vec.elem(g_saige_obj->m_ctrl_indices);
         mac_casegroup = arma::accu(dosage_case);
         mac_controlgroup = arma::accu(dosage_ctrl);	
     }
@@ -3194,8 +3194,8 @@ if(i2 > 0){
 	           if(t_traitType.size() > 1){
 		              g_saige_obj->assign_for_itrait_binaryindices(i_mt);
 		    }
-                        dosage_case = cell_dosage(geno_ur_vec).elem(g_saige_obj->m_case_indices);
-                        dosage_ctrl = cell_dosage(geno_ur_vec).elem(g_saige_obj->m_ctrl_indices);
+                        dosage_case = geno_ur_vec.elem(g_saige_obj->m_case_indices);
+                        dosage_ctrl = geno_ur_vec.elem(g_saige_obj->m_ctrl_indices);
                         mac_casegroup = arma::accu(dosage_case);
                         mac_controlgroup = arma::accu(dosage_ctrl);
                         mac_case_group_vec(jmr) = mac_case_group_vec(jmr) + mac_casegroup;
@@ -3260,8 +3260,8 @@ if(i2 > 0){
 	     		g_saige_obj->assign_for_itrait_binaryindices(i_mt);
 		}
 
-                        dosage_case = cell_dosage(geno_ur_vec).elem(g_saige_obj->m_case_indices);
-                        dosage_ctrl = cell_dosage(geno_ur_vec).elem(g_saige_obj->m_ctrl_indices);
+                        dosage_case = geno_ur_vec.elem(g_saige_obj->m_case_indices);
+                        dosage_ctrl = geno_ur_vec.elem(g_saige_obj->m_ctrl_indices);
                         mac_casegroup = arma::accu(dosage_case);
                         mac_controlgroup = arma::accu(dosage_ctrl);
                         mac_case_group_vec(jmr) = mac_case_group_vec(jmr) + mac_casegroup;
