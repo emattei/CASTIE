@@ -130,7 +130,8 @@ sign, because plink2 writes BGEN with REF last.
 
 The tutorial PLINK genotypes (`tut/data`) with phenotypes derived from the tutorial's `gene_1` counts by
 `traits/make_pheno.sh`: `gene_1_bin` = `gene_1 >= 3` (the median; 125 cases, 75 controls) and
-`gene_1_q` = `log(1 + gene_1)`. Step 1 and step 2 settings are those of `tut/run.sh`.
+`gene_1_q` = `log(1 + gene_1)`. `gene_1` is Poisson, so `count_nb` gets its own `phenotypes_nb.tsv`: `gene_1_nb`
+drawn as NB(size 2) with a donor effect (seed 31). Step 1 and step 2 settings are those of `tut/run.sh`.
 
 | Output | Step | Trait | Path, and how the output shows it |
 |---|---|---|---|
@@ -141,6 +142,8 @@ The tutorial PLINK genotypes (`tut/data`) with phenotypes derived from the tutor
 | `quantitative` (+ `.index`) | 2 | quantitative | marker; the header has no `p.value.NA` or `Is.SPA` column (count has both) |
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
 | `count_condition` (+ `.index`) | 2 | count, `--condition=rs10` | conditional; `BETA_c` … `p.value.NA_c` columns, all 200 rows non-NA, and rs10 (tut's top marker, p = 2.2e-5) conditioned on itself has `p.value_c = 1`. rs10's own `Tstat_c`, `var_c` and `SE_c` are rounding noise (about 1e-14, so `SE_c` about 3e6): a DIFF only there is not a regression |
+| `count_nb.varianceRatio.txt` | 1 | `count_nb` (`gene_1_nb`), covariates `X1,X2`, no dynamic covariates | NB null model; the theta loop converges at 2.26 (`fam$theta` in the log). The `.rda` is deleted after step 2: it keeps the fit's frame, timings included (ticket 37) |
+| `count_nb` (+ `.index`) | 2 | count_nb | marker; header as quantitative (no `p.value.NA`, `Is.SPA`) |
 
 `traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output from
 before ticket 30, so it still lists binary step 2.
@@ -151,7 +154,7 @@ read the next marker on instead of seeking back to marker 0. 59a96e4 (#35, ticke
 `59a96e4^` the row is rs11's, at 59a96e4 it is rs1's and matches `tut/ref`. The other 9 files are identical at
 2cb4775 and 586109e. The ref was rebuilt at the ticket 30 fix to add binary step 2 (`binary`, `binary.index`); the
 other 10 files are byte-identical to the 586109e ref. It was rebuilt again at the ticket 32 fix (#52) to add
-`binary_firth`; the other 12 files are byte-identical.
+`binary_firth`, and at the ticket 31 fix (#53) to add `count_nb`; each time the older files are byte-identical.
 
 ### chr22 (`chr22/`)
 
@@ -164,7 +167,8 @@ also reads its GRM set.
 - **Marker**: reached by every tutorial format.
 - **Region (group test)**: reached by one tutorial run (PLINK, a single `lof` group, `--is_single_in_groupTest=TRUE`).
 - **Trait types**: `count` everywhere in `tut/` and `chr22/`; `traits/` adds a `quantitative` step 1 and step 2
-  and a `binary` step 1 and step 2 (marker). Binary region tests and `count_nb` are **gaps** (below).
+  a `binary` step 1 and step 2 (marker), and a `count_nb` step 1 and step 2 (marker, no dynamic covariates).
+  Binary region tests and `count_nb` with dynamic covariates are **gaps** (below).
 - **Conditional analysis** (`--condition`): reached by `traits/count_condition` (PLINK, marker, one conditioning
   marker).
 - **Firth correction**: reached by `traits/binary_firth` (marker test).
@@ -178,9 +182,11 @@ also reads its GRM set.
   of elements`): the region code mixes per-donor and per-cell vectors. Ticket 35.
 - **Binary step 1 with one cell per donor**: writes an empty variance-ratio file ("Fit failed: argument is not a
   matrix"; a one-off probe on 586109e, not kept). Ticket 36.
-- **`count_nb`**: step 1 segfaults in `getAIScore_multiV` (from `glmmkin.ai_PCG_Rcpp_multiV_NB`'s Gaussian start)
-  with the tutorial's sample and dynamic covariates, at 2cb4775 and 586109e. Without them (a one-off probe on 586109e, not kept) it
-  does not crash but loops: stopped after 10 min and 700 MB of log. Ticket 31.
+- **`count_nb` with dynamic covariates**: step 1 segfaults in `getAIScore_multiV`: `glmmkin.ai_PCG_Rcpp_multiV_NB`
+  fits its Gaussian start with the plain multiV fit, while `tau` counts the dynamic-covariate components, so C++ reads
+  a random-effect matrix never set up. `traits/gaps.sh` reproduces it. Ticket 31. Without dynamic covariates on the
+  Poisson `gene_1`, theta is not identified: at `--tol=0.00001` the theta loop runs to `maxiter` (500 rounds,
+  26 min); hence `gene_1_nb`.
 - **Conditioning**: one marker, PLINK, marker test only; not region tests or `--weights_for_condition`.
 - **Step 1 genotype formats**: step 1 reads PLINK only (`--plinkFile`/`--bedFile`), so VCF and BGEN are step 2
   cases only. All formats share one null model.
@@ -198,8 +204,8 @@ Each case has been run more than once natively, and `compare.sh` found **no diff
 null-model `.rda` files and the variance-ratio files, byte for byte.
 
 - Tutorial: 13 files.
-- traits: 14 files (3 `.rda`, 3 variance ratios, 4 step 2 outputs and their indexes), run twice at the ticket 32
-  fix; the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
+- traits: 17 files (3 `.rda`, 4 variance ratios, 5 step 2 outputs and their indexes), run twice at the ticket 31
+  fix; the 14 older files also twice at the ticket 32 fix, the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
 - chr22: 111 files (22 `.rda`, 22 variance ratios, 22 step 1 reports, 44 step 2 outputs and indexes, `results`).
 
 The only fields that differ between runs are the ones `compare.sh` removes or skips: the `Date` line in step 1
