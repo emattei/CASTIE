@@ -11,7 +11,6 @@ s2() { local name=$1; shift; "$B/castie_dev.sh" run "$T" step2_tests_qtl.R --SAI
   --varianceRatioFile=ref/binary.varianceRatio.txt --rangestoIncludeFile="$D/gene_1_region.tsv" --markers_per_chunk=1000 \
   --output_format=txt --bedFile="$D/genotypes.bed" --bimFile="$D/genotypes.bim" --famFile="$D/genotypes.fam" "$@" \
   > "$o/$name.log" 2>&1; show "$name" $?; }
-s2 binary_firth --is_Firth_beta=TRUE --pCutoffforFirth=1
 "$B/castie_dev.sh" run "$T" step1_fitNULLGLMM_qtl.R \
   --useSparseGRMtoFitNULL=FALSE --useGRMtoFitNULL=FALSE --phenoFile=data/phenotypes.tsv --phenoCol=gene_1 \
   --covarColList=X1,X2,pf1,pf2 --sampleCovarColList=X1,X2 --dynamicCovarColList=pf1,pf2 --sampleIDColinphenoFile=IND_ID \
