@@ -4391,6 +4391,30 @@ bool openOutfile(std::string t_traitType, bool isappend){
      return(isopen);
 }
 
+// the columns the marker and single-in-group headers share, up to the trait's last column
+static void write_single_header(std::ofstream & t_out, const std::string & t_trait_type, bool t_is_imputation, bool t_is_more_output){
+        t_out << "CHR\tPOS\tMarkerID\tAllele1\tAllele2\tAC_Allele2\tAF_Allele2\t";
+        t_out << (t_is_imputation ? "imputationInfo\t" : "MissingRate\t");
+        t_out << "BETA\tSE\tTstat\tvar\tp.value\t";
+        if(t_trait_type == "binary" || t_trait_type == "count"){
+                t_out << "p.value.NA\tIs.SPA\t";
+        }
+        if(g_saige_obj->m_is_condition){
+                t_out << "BETA_c\tSE_c\tTstat_c\tvar_c\tp.value_c\t";
+                if(t_trait_type == "binary" || t_trait_type == "count"){
+                        t_out << "p.value.NA_c\t";
+                }
+        }
+        if(t_trait_type == "binary"){
+                t_out << "AF_case\tAF_ctrl\tN_case\tN_ctrl";
+                if(t_is_more_output){
+                        t_out << "\tN_case_hom\tN_case_het\tN_ctrl_hom\tN_ctrl_het";
+                }
+        }else if(t_trait_type == "quantitative" || t_trait_type == "count" || t_trait_type == "count_nb"){
+                t_out << "N";
+        }
+}
+
 // [[Rcpp::export]]
 bool openOutfile_singleinGroup(std::string t_traitType, bool t_isImputation, bool isappend, bool t_isMoreOutput){
      bool isopen;
@@ -4399,36 +4423,8 @@ bool openOutfile_singleinGroup(std::string t_traitType, bool t_isImputation, boo
         g_single_in_group_temp_outfiles.open(g_output_file_prefix_single_in_group_temp, false);
 	isopen = out_file_single_in_group.is_open();
         if(isopen){
-                out_file_single_in_group << "CHR\tPOS\tMarkerID\tAllele1\tAllele2\tAC_Allele2\tAF_Allele2\t";
-		if(t_isImputation){
-			out_file_single_in_group << "imputationInfo\t";
-		}else{
-			
-			out_file_single_in_group << "MissingRate\t";
-		}
-		out_file_single_in_group << "BETA\tSE\tTstat\tvar\tp.value\t";
-	        if(t_traitType == "binary" || t_traitType == "count"){
-                        out_file_single_in_group << "p.value.NA\tIs.SPA\t";
-                }	
-
-                if(g_saige_obj->m_is_condition){
-                        out_file_single_in_group << "BETA_c\tSE_c\tTstat_c\tvar_c\tp.value_c\t";
-			if(t_traitType == "binary" || t_traitType == "count"){
-				out_file_single_in_group << "p.value.NA_c\t";		
-			}
-                }
-		
-	        if(t_traitType == "binary"){
-                        out_file_single_in_group << "AF_case\tAF_ctrl\tN_case\tN_ctrl";
- 			if(t_isMoreOutput){
-                                out_file_single_in_group << "\tN_case_hom\tN_case_het\tN_ctrl_hom\tN_ctrl_het";
-                        }
-			out_file_single_in_group << "\n";
-                }else if(t_traitType == "quantitative" || t_traitType == "count"){
-			out_file_single_in_group << "N\n";	
-			
-		}	
-
+                write_single_header(out_file_single_in_group, t_traitType, t_isImputation, t_isMoreOutput);
+                out_file_single_in_group << "\n";
         }
     }else{
        isopen = out_file_single_in_group.is_open();
@@ -4469,39 +4465,7 @@ bool openOutfile_single(std::string t_traitType, bool t_isImputation, bool isapp
       if(!isappend){
         isopen = out_file_single.is_open();
         if(isopen){
-                out_file_single << "CHR\tPOS\tMarkerID\tAllele1\tAllele2\tAC_Allele2\tAF_Allele2\t";
-                if(t_isImputation){
-                        out_file_single << "imputationInfo\t";
-                }else{
-
-                        out_file_single << "MissingRate\t";
-                }
-                out_file_single << "BETA\tSE\tTstat\tvar\tp.value\t";
-                if(t_traitType == "binary" || t_traitType == "count"){
-                        out_file_single << "p.value.NA\tIs.SPA\t";
-                }
-
-                if(g_saige_obj->m_is_condition){
-                        out_file_single << "BETA_c\tSE_c\tTstat_c\tvar_c\tp.value_c\t";
-			if(t_traitType == "binary" || t_traitType == "count"){
-				out_file_single << "p.value.NA_c\t";
-			}
-                }
-		
-
-                if(t_traitType == "binary"){
-                        out_file_single << "AF_case\tAF_ctrl\tN_case\tN_ctrl";
-
-			if(t_isMoreOutput){	
-				out_file_single << "\tN_case_hom\tN_case_het\tN_ctrl_hom\tN_ctrl_het";
-			}
-			//OutFile_single << "\n";
-
-                }else if(t_traitType == "quantitative" || t_traitType == "count" || t_traitType == "count_nb"){
-                        out_file_single << "N";
-
-                }
-
+                write_single_header(out_file_single, t_traitType, t_isImputation, t_isMoreOutput);
 		if(t_isGbyE){
 
                         out_file_single << "\tBeta_ge\tseBeta_ge\tpval_ge\tpval_noSPA_ge\tpval_ge_CCT";
