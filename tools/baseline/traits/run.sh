@@ -28,4 +28,3 @@ s1 count gene_1;            s2 count_condition count --condition=rs10
 # no dynamic covariates: with them count_nb segfaults (README "Gaps")
 s1 count_nb gene_1_nb --phenoFile=data/phenotypes_nb.tsv --covarColList=X1,X2 --sampleCovarColList=X1,X2
 s2 count_nb count_nb
-rm -f "$o/count_nb.rda"  # holds the fit's whole frame, timings included, so its bytes change every run (ticket 37)
