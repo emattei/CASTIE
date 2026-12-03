@@ -142,7 +142,7 @@ drawn as NB(size 2) with a donor effect (seed 31). Step 1 and step 2 settings ar
 | `quantitative` (+ `.index`) | 2 | quantitative | marker; the header has no `p.value.NA` or `Is.SPA` column (count has both) |
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
 | `count_condition` (+ `.index`) | 2 | count, `--condition=rs10` | conditional; `BETA_c` … `p.value.NA_c` columns, all 200 rows non-NA, and rs10 (tut's top marker, p = 2.2e-5) conditioned on itself has `p.value_c = 1`. rs10's own `Tstat_c`, `var_c` and `SE_c` are rounding noise (about 1e-14, so `SE_c` about 3e6): a DIFF only there is not a regression |
-| `count_nb.rda`, `.varianceRatio.txt` | 1 | `count_nb` (`gene_1_nb`), covariates `X1,X2`, no dynamic covariates | NB null model; the theta loop converges at 2.26 (`fam$theta` in the log). Before ticket 37 the `.rda` kept the fit's frame, timings included, and was deleted after step 2 |
+| `count_nb.rda`, `count_nb.varianceRatio.txt` | 1 | `count_nb` (`gene_1_nb`), covariates `X1,X2`, no dynamic covariates | NB null model; the theta loop converges at 2.26 (`fam$theta` in the log). Before ticket 37 the `.rda` kept the fit's frame, timings included, and was deleted after step 2 |
 | `count_nb` (+ `.index`) | 2 | count_nb | marker; no `p.value.NA` or `Is.SPA` (the NB model is saved as `quantitative`) and no GxE columns (no dynamic covariates) |
 
 `traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output from
