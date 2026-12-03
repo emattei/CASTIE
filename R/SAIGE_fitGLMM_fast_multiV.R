@@ -1271,10 +1271,8 @@ fitNULLGLMM_multiV <- function(plinkFile = "",
     # spSigma_final = getSparseSigma_new()
     # modglmm$spSigma = spSigma_final
     # rm(spSigma_final)
-    if (traitType != "count_nb") {
-      for (x in names(modglmm$obj.glm.null)) {
-        attr(modglmm$obj.glm.null[[x]], ".Environment") <- c()
-      }
+    for (x in names(modglmm$obj.glm.null)) {
+      attr(modglmm$obj.glm.null[[x]], ".Environment") <- c()
     }
     # modglmm$offset = covoffset
     if (isCovariateOffset) {
