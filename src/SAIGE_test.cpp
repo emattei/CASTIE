@@ -723,6 +723,20 @@ if(abs(std_stat) > m_spa_cutoff && m_trait_type != "quantitative"){
    //}
 }
 
+if(m_trait_type == "binary" && m_is_firth_beta && t_pval <= m_p_cutoff_for_firth){
+   t_is_firth = true;
+   if(!t_is_gtilde){
+          get_adj_g_fast(t_g_vec, t_gtilde, index_non_zero_vec0_arma);
+          t_is_gtilde = true;
+   }
+   arma::vec y = m_y_mt.col(m_itrait);
+   arma::vec offset = m_offset_mt.col(m_itrait);
+   arma::mat x(y.n_elem, 2, arma::fill::ones);
+   x.col(1) = t_gtilde.n_elem < y.n_elem ? arma::vec(t_gtilde.elem(m_i_longl_vec)) : t_gtilde;  // repeated measures: one row per cell
+   arma::vec init(2, arma::fill::zeros);
+   fast_logistf_fit_simple(x, y, offset, true, init, 50, 15, 15, 1e-5, 1e-5, 1e-5, t_beta, t_se_beta, t_is_firth_converge);
+}
+
 
 //condition
 if(t_is_condition){
