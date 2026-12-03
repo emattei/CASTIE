@@ -168,7 +168,7 @@ also reads its GRM set.
 - **Region (group test)**: reached by one tutorial run (PLINK, a single `lof` group, `--is_single_in_groupTest=TRUE`).
 - **Trait types**: `count` everywhere in `tut/` and `chr22/`; `traits/` adds a `quantitative` step 1 and step 2,
   a `binary` step 1 and step 2 (marker), and a `count_nb` step 1 and step 2 (marker, no dynamic covariates).
-  Binary region tests and `count_nb` with dynamic covariates are **gaps** (below).
+  Binary region tests are a **gap**, and `count_nb` with dynamic covariates is refused (below).
 - **Conditional analysis** (`--condition`): reached by `traits/count_condition` (PLINK, marker, one conditioning
   marker).
 - **Firth correction**: reached by `traits/binary_firth` (marker test).
@@ -182,11 +182,11 @@ also reads its GRM set.
   of elements`): the region code mixes per-donor and per-cell vectors. Ticket 35.
 - **Binary step 1 with one cell per donor**: writes an empty variance-ratio file ("Fit failed: argument is not a
   matrix"; a one-off probe on 586109e, not kept). Ticket 36.
-- **`count_nb` with dynamic covariates**: step 1 segfaults in `getAIScore_multiV`: `glmmkin.ai_PCG_Rcpp_multiV_NB`
-  fits its Gaussian start with the plain multiV fit, while `tau` counts the dynamic-covariate components, so C++ reads
-  a random-effect matrix never set up. `traits/gaps.sh` reproduces it. Ticket 31. Without dynamic covariates on the
-  Poisson `gene_1`, theta is not identified: at `--tol=0.00001` the theta loop runs to `maxiter` (500 rounds,
-  26 min); hence `gene_1_nb`.
+- **`count_nb` with dynamic covariates**: step 1 stops before any fit ("does not support
+  --dynamicCovarColList"). It used to segfault in `getAIScore_multiV`: `glmmkin.ai_PCG_Rcpp_multiV_NB` fits its
+  Gaussian start with the plain multiV fit, while `tau` counts the dynamic-covariate components. `traits/gaps.sh`
+  prints the stop. Ticket 31. Without dynamic covariates on the Poisson `gene_1`, theta is not identified: at
+  `--tol=0.00001` the theta loop runs to `maxiter` (500 rounds, 26 min); hence `gene_1_nb`.
 - **Conditioning**: one marker, PLINK, marker test only; not region tests or `--weights_for_condition`.
 - **Step 1 genotype formats**: step 1 reads PLINK only (`--plinkFile`/`--bedFile`), so VCF and BGEN are step 2
   cases only. All formats share one null model.
