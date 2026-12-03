@@ -2,7 +2,7 @@
 
 Reference outputs from fork `main` at **2cb4775f55b20d363d15b96e3cb449b4ce0a539f** (merge of #23), built and
 run natively (osx-arm64) in CASTIE's pixi environment, except `traits/` (ticket 25), whose `ref` is from
-the ticket 30 merge (#51), which added binary step 2; 2cb4775 also misreads its conditional run (see that case). Every later
+the ticket 32 merge (#52), which added the Firth case; 2cb4775 also misreads its conditional run (see that case). Every later
 ticket in this feature checks that valid inputs still give these outputs.
 
 The scripts live in `tools/baseline/`; inputs, `ref`s, builds and outputs live beside them in a git-ignored working
@@ -88,7 +88,7 @@ Its header names both commits, each on `main`.
   reports drop their `Date` line and mask the run directory name. The step12 `results` file drops its seconds
   column.
 - **Rebuild the baseline** (only on purpose): `castie_dev.sh install 2cb4775`, then
-  `REBASE=1 tut/run.sh ref` (and `chr22/run.sh` likewise); for `traits/`, `castie_dev.sh install "$(git log -1 --format=%h --grep='(#51)' main)"` then
+  `REBASE=1 tut/run.sh ref` (and `chr22/run.sh` likewise); for `traits/`, `castie_dev.sh install "$(git log -1 --format=%h --grep='(#52)' main)"` then
   `REBASE=1 traits/run.sh ref`.
 
 ## Cases
@@ -136,6 +136,7 @@ The tutorial PLINK genotypes (`tut/data`) with phenotypes derived from the tutor
 |---|---|---|---|
 | `binary.rda`, `binary.varianceRatio.txt` | 1 | `binary` (`gene_1_bin`) | binary null model; the log prints `traitType "binary"` |
 | `binary` (+ `.index`) | 2 | binary | marker; `AF_case`, `AF_ctrl`, `N_case` (125) and `N_ctrl` (75) columns, over cells |
+| `binary_firth` (+ `.index`) | 2 | binary, `--is_Firth_beta=TRUE --pCutoffforFirth=0.1` | Firth; equals `binary` except `BETA` and `SE` on the 19 rows with `p.value` <= 0.1. with the cutoff at 1, rs1's Firth beta matched `logistf` (ticket 32) |
 | `quantitative.rda`, `.varianceRatio.txt` | 1 | `quantitative` (`gene_1_q`) | quantitative null model |
 | `quantitative` (+ `.index`) | 2 | quantitative | marker; the header has no `p.value.NA` or `Is.SPA` column (count has both) |
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
@@ -149,7 +150,8 @@ before ticket 30, so it still lists binary step 2.
 read the next marker on instead of seeking back to marker 0. 59a96e4 (#35, ticket 19) fixes it: built at
 `59a96e4^` the row is rs11's, at 59a96e4 it is rs1's and matches `tut/ref`. The other 9 files are identical at
 2cb4775 and 586109e. The ref was rebuilt at the ticket 30 fix to add binary step 2 (`binary`, `binary.index`); the
-other 10 files are byte-identical to the 586109e ref.
+other 10 files are byte-identical to the 586109e ref. It was rebuilt again at the ticket 32 fix (#52) to add
+`binary_firth`; the other 12 files are byte-identical.
 
 ### chr22 (`chr22/`)
 
@@ -165,7 +167,7 @@ also reads its GRM set.
   and a `binary` step 1 and step 2 (marker). Binary region tests and `count_nb` are **gaps** (below).
 - **Conditional analysis** (`--condition`): reached by `traits/count_condition` (PLINK, marker, one conditioning
   marker).
-- **Firth correction**: **gap**. It cannot fire (below).
+- **Firth correction**: reached by `traits/binary_firth` (marker test).
 - **LD matrix**: **gap**. `generate_LDMat_forMataRegion()` (R/SAIGE_SPATest_Region_LDMat.R) has no caller in
   `extdata/`, so the step 2 script cannot reach it. It can only be called from R directly.
 
@@ -179,9 +181,6 @@ also reads its GRM set.
 - **`count_nb`**: step 1 segfaults in `getAIScore_multiV` (from `glmmkin.ai_PCG_Rcpp_multiV_NB`'s Gaussian start)
   with the tutorial's sample and dynamic covariates, at 2cb4775 and 586109e. Without them (a one-off probe on 586109e, not kept) it
   does not crash but loops: stopped after 10 min and 700 MB of log. Ticket 31.
-- **Firth correction**: cannot fire. `--is_Firth_beta` reaches `ReadModel` and the C++ object, but
-  `get_marker_pval` sets `t_is_firth = false` (src/SAIGE_test.cpp:640) and nothing sets it true;
-  `SAIGEClass::fast_logistf_fit_simple` has no caller. Ticket 32.
 - **Conditioning**: one marker, PLINK, marker test only; not region tests or `--weights_for_condition`.
 - **Step 1 genotype formats**: step 1 reads PLINK only (`--plinkFile`/`--bedFile`), so VCF and BGEN are step 2
   cases only. All formats share one null model.
@@ -199,8 +198,8 @@ Each case has been run more than once natively, and `compare.sh` found **no diff
 null-model `.rda` files and the variance-ratio files, byte for byte.
 
 - Tutorial: 13 files.
-- traits: 12 files (3 `.rda`, 3 variance ratios, 3 step 2 outputs and their indexes), run twice at the ticket 30
-  fix; the 10 older files also twice at 2cb4775 and at 586109e.
+- traits: 14 files (3 `.rda`, 3 variance ratios, 4 step 2 outputs and their indexes), run twice at the ticket 32
+  fix; the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
 - chr22: 111 files (22 `.rda`, 22 variance ratios, 22 step 1 reports, 44 step 2 outputs and indexes, `results`).
 
 The only fields that differ between runs are the ones `compare.sh` removes or skips: the `Date` line in step 1

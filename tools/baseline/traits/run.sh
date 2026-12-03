@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # run.sh <out dir name>: the association paths tut/ skips (ticket 25). On the tutorial PLINK genotypes (phenotypes from
-# make_pheno.sh): binary, quantitative, and count conditioned on rs10 (tut/'s top marker), each step 1 + step 2.
-# count_nb and Firth fail or cannot fire: see README "Gaps". Settings follow tut/run.sh.
+# make_pheno.sh): binary (plain and Firth), quantitative, and count conditioned on rs10 (tut/'s top marker), each
+# step 1 + step 2. count_nb fails: see README "Gaps". Settings follow tut/run.sh.
 set -uo pipefail
 T=$(cd "$(dirname "$0")" && pwd); B=$T/..; D=$B/tut/data; o=$1
 [[ $o == ref && -z ${REBASE:-} ]] && { echo "ref is the baseline: set REBASE=1 to overwrite it"; exit 1; }
@@ -20,5 +20,6 @@ s2() { local name=$1 model=$2; shift 2; "$B/castie_dev.sh" run "$T" step2_tests_
   > "$o/step2_$name.log" 2>&1; echo "$o step2 $name exit=$?"; }
 
 s1 binary gene_1_bin;       s2 binary binary
+s2 binary_firth binary --is_Firth_beta=TRUE --pCutoffforFirth=0.1
 s1 quantitative gene_1_q;   s2 quantitative quantitative
 s1 count gene_1;            s2 count_condition count --condition=rs10

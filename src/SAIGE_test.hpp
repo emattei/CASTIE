@@ -91,8 +91,8 @@ class SAIGEClass
       arma::mat m_var_inv_mat_cond_scaled_weighted;
       //arma::mat m_VarInvMat_cond_region_binary;
       bool m_is_condition;
-      bool m_is_firth_beta;
-      double m_p_cutoff_for_firth;
+      bool m_is_firth_beta = false;
+      double m_p_cutoff_for_firth = 0;
      arma::vec  m_offset;	
       bool m_is_var_psadj;
 
