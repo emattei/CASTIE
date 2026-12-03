@@ -142,7 +142,7 @@ drawn as NB(size 2) with a donor effect (seed 31). Step 1 and step 2 settings ar
 | `quantitative` (+ `.index`) | 2 | quantitative | marker; the header has no `p.value.NA` or `Is.SPA` column (count has both) |
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
 | `count_condition` (+ `.index`) | 2 | count, `--condition=rs10` | conditional; `BETA_c` … `p.value.NA_c` columns, all 200 rows non-NA, and rs10 (tut's top marker, p = 2.2e-5) conditioned on itself has `p.value_c = 1`. rs10's own `Tstat_c`, `var_c` and `SE_c` are rounding noise (about 1e-14, so `SE_c` about 3e6): a DIFF only there is not a regression |
-| `count_nb.varianceRatio.txt` | 1 | `count_nb` (`gene_1_nb`), covariates `X1,X2`, no dynamic covariates | NB null model; the theta loop converges at 2.26 (`fam$theta` in the log). The `.rda` is deleted after step 2: it keeps the fit's frame, timings included (ticket 37) |
+| `count_nb.rda`, `.varianceRatio.txt` | 1 | `count_nb` (`gene_1_nb`), covariates `X1,X2`, no dynamic covariates | NB null model; the theta loop converges at 2.26 (`fam$theta` in the log). Before ticket 37 the `.rda` kept the fit's frame, timings included, and was deleted after step 2 |
 | `count_nb` (+ `.index`) | 2 | count_nb | marker; no `p.value.NA` or `Is.SPA` (the NB model is saved as `quantitative`) and no GxE columns (no dynamic covariates) |
 
 `traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output from
@@ -201,11 +201,11 @@ also reads its GRM set.
 ## Determinism
 
 Each case has been run more than once natively, and `compare.sh` found **no difference**. That includes the
-null-model `.rda` files (except `count_nb.rda`, deleted after step 2) and the variance-ratio files, byte for byte.
+null-model `.rda` files and the variance-ratio files, byte for byte.
 
 - Tutorial: 13 files.
-- traits: 17 files (3 `.rda`, 4 variance ratios, 5 step 2 outputs and their indexes), run twice at the ticket 31
-  baseline; the 14 older files also twice at the ticket 32 fix, the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
+- traits: 18 files (4 `.rda`, 4 variance ratios, 5 step 2 outputs and their indexes), `count_nb.rda` run twice at the
+  ticket 37 fix, the other 17 twice at the ticket 31 baseline; the 14 older files also twice at the ticket 32 fix, the 12 older files also twice at the ticket 30 fix, and the 10 oldest twice at 2cb4775 and at 586109e.
 - chr22: 111 files (22 `.rda`, 22 variance ratios, 22 step 1 reports, 44 step 2 outputs and indexes, `results`).
 
 The only fields that differ between runs are the ones `compare.sh` removes or skips: the `Date` line in step 1
