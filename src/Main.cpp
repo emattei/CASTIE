@@ -1420,8 +1420,9 @@ void mainMarkerInCPP(
        if(t_traitType.size() > 1){
                g_saige_obj->assign_for_itrait_binaryindices(i_mt);
 	  }
-      arma::vec dosage_case = cell_dosage(t_g_vec).elem(g_saige_obj->m_case_indices);
-      arma::vec dosage_ctrl = cell_dosage(t_g_vec).elem(g_saige_obj->m_ctrl_indices);
+      arma::vec g_cell = cell_dosage(t_g_vec);
+      arma::vec dosage_case = g_cell.elem(g_saige_obj->m_case_indices);
+      arma::vec dosage_ctrl = g_cell.elem(g_saige_obj->m_ctrl_indices);
       af_case = arma::mean(dosage_case) /2;
       af_ctrl = arma::mean(dosage_ctrl) /2;
       n_case = dosage_case.n_elem;

@@ -2,7 +2,7 @@
 
 Reference outputs from fork `main` at **2cb4775f55b20d363d15b96e3cb449b4ce0a539f** (merge of #23), built and
 run natively (osx-arm64) in CASTIE's pixi environment, except `traits/` (ticket 25), whose `ref` is from
-the ticket 30 merge (PRNUM), which added binary step 2; 2cb4775 also misreads its conditional run (see that case). Every later
+the ticket 30 merge (#51), which added binary step 2; 2cb4775 also misreads its conditional run (see that case). Every later
 ticket in this feature checks that valid inputs still give these outputs.
 
 The scripts live in `tools/baseline/`; inputs, `ref`s, builds and outputs live beside them in a git-ignored working
@@ -88,7 +88,7 @@ Its header names both commits, each on `main`.
   reports drop their `Date` line and mask the run directory name. The step12 `results` file drops its seconds
   column.
 - **Rebuild the baseline** (only on purpose): `castie_dev.sh install 2cb4775`, then
-  `REBASE=1 tut/run.sh ref` (and `chr22/run.sh` likewise); for `traits/`, `castie_dev.sh install` the ticket 30 merge then
+  `REBASE=1 tut/run.sh ref` (and `chr22/run.sh` likewise); for `traits/`, `castie_dev.sh install "$(git log -1 --format=%h --grep='(#51)' main)"` then
   `REBASE=1 traits/run.sh ref`.
 
 ## Cases
@@ -141,7 +141,8 @@ The tutorial PLINK genotypes (`tut/data`) with phenotypes derived from the tutor
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
 | `count_condition` (+ `.index`) | 2 | count, `--condition=rs10` | conditional; `BETA_c` … `p.value.NA_c` columns, all 200 rows non-NA, and rs10 (tut's top marker, p = 2.2e-5) conditioned on itself has `p.value_c = 1`. rs10's own `Tstat_c`, `var_c` and `SE_c` are rounding noise (about 1e-14, so `SE_c` about 3e6): a DIFF only there is not a regression |
 
-`traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output.
+`traits/gaps.sh <name>` runs the cases that cannot be stored (see "Gaps"); `gaps_586109e.out` is its output from
+before ticket 30, so it still lists binary step 2.
 
 **Why the `ref` is not from 2cb4775.** At 2cb4775 the conditional run's first row, rs1, carries rs11's genotypes
 (AC 61, AF 0.7625 instead of 72, 0.9). Step 2 reads the conditioning marker rs10 first, and the PLINK reader then
@@ -174,7 +175,7 @@ also reads its GRM set.
 - **Binary region test**: fails on repeated measures at the first marker (`dot(): objects must have the same number
   of elements`): the region code mixes per-donor and per-cell vectors. Ticket 35.
 - **Binary step 1 with one cell per donor**: writes an empty variance-ratio file ("Fit failed: argument is not a
-  matrix"; a one-off probe on 586109e, not kept).
+  matrix"; a one-off probe on 586109e, not kept). Ticket 36.
 - **`count_nb`**: step 1 segfaults in `getAIScore_multiV` (from `glmmkin.ai_PCG_Rcpp_multiV_NB`'s Gaussian start)
   with the tutorial's sample and dynamic covariates, at 2cb4775 and 586109e. Without them (a one-off probe on 586109e, not kept) it
   does not crash but loops: stopped after 10 min and 700 MB of log. Ticket 31.
