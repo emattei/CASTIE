@@ -136,7 +136,7 @@ The tutorial PLINK genotypes (`tut/data`) with phenotypes derived from the tutor
 |---|---|---|---|
 | `binary.rda`, `binary.varianceRatio.txt` | 1 | `binary` (`gene_1_bin`) | binary null model; the log prints `traitType "binary"` |
 | `binary` (+ `.index`) | 2 | binary | marker; `AF_case`, `AF_ctrl`, `N_case` (125) and `N_ctrl` (75) columns, over cells |
-| `binary_firth` (+ `.index`) | 2 | binary, `--is_Firth_beta=TRUE --pCutoffforFirth=0.1` | Firth; equals `binary` except `BETA` and `SE` on the 19 rows with `p.value` <= 0.1. rs1's Firth beta matches `logistf` (ticket 32) |
+| `binary_firth` (+ `.index`) | 2 | binary, `--is_Firth_beta=TRUE --pCutoffforFirth=0.1` | Firth; equals `binary` except `BETA` and `SE` on the 19 rows with `p.value` <= 0.1. with the cutoff at 1, rs1's Firth beta matched `logistf` (ticket 32) |
 | `quantitative.rda`, `.varianceRatio.txt` | 1 | `quantitative` (`gene_1_q`) | quantitative null model |
 | `quantitative` (+ `.index`) | 2 | quantitative | marker; the header has no `p.value.NA` or `Is.SPA` column (count has both) |
 | `count.rda`, `count.varianceRatio.txt` | 1 | `count` (`gene_1`) | same model as `tut/ref/gene_1.rda`, byte for byte |
