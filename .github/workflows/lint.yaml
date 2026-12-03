@@ -14,7 +14,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -80,22 +80,11 @@ jobs:
             ${{ runner.os }}-
 
       - name: Style
-        run: styler::style_pkg()
-        shell: Rscript {0}
-
-      - name: Commit and push changes
+        # report only, like lint: the R code predates styler and a restyle would conflict with upstream
         run: |
-          if FILES_TO_COMMIT=($(git diff-index --name-only ${{ github.sha }} \
-              | egrep --ignore-case '\.(R|[qR]md|Rmarkdown|Rnw|Rprofile)$'))
-          then
-            git config --local user.name "$GITHUB_ACTOR"
-            git config --local user.email "$GITHUB_ACTOR@users.noreply.github.com"
-            git commit ${FILES_TO_COMMIT[*]} -m "Style code (GHA)"
-            git pull --ff-only
-            git push origin
-          else
-            echo "No changes to commit."
-          fi
+          r <- styler::style_pkg(dry = "on")
+          cat("Files styler would change:", r$file[which(r$changed)], sep = "\n")
+        shell: Rscript {0}
 
       - name: Lint
         run: lintr::lint_package()
