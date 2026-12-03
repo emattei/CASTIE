@@ -1220,7 +1220,6 @@ fitNULLGLMM_multiV <- function(plinkFile = "",
       }
 
 
-      modglmm$obj.glm.null$model <- data.frame(modglmm$obj.glm.null$model)
       cat(sprintf("[TIMING] AIREML null model fitting: %.1fs\n", (proc.time() - t_begin)[3]))
       .report_mem("after AIREML null model fitting")
     } else {
@@ -1271,11 +1270,10 @@ fitNULLGLMM_multiV <- function(plinkFile = "",
     # spSigma_final = getSparseSigma_new()
     # modglmm$spSigma = spSigma_final
     # rm(spSigma_final)
-    if (traitType != "count_nb") {
-      for (x in names(modglmm$obj.glm.null)) {
-        attr(modglmm$obj.glm.null[[x]], ".Environment") <- c()
-      }
+    for (x in names(modglmm$obj.glm.null)) {
+      attr(modglmm$obj.glm.null[[x]], ".Environment") <- c()
     }
+    modglmm$obj.glm.null$model <- data.frame(modglmm$obj.glm.null$model)
     # modglmm$offset = covoffset
     if (isCovariateOffset) {
       modglmm$offset <- covoffset
